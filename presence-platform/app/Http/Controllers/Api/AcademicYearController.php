@@ -2,48 +2,107 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\RespondsWithJson;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreAcademicYearRequest;
+use App\Http\Requests\UpdateAcademicYearRequest;
+use App\Http\Resources\AcademicYearResource;
+use App\Models\AcademicYear;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class AcademicYearController extends Controller
 {
+    use RespondsWithJson;
+
     /**
-     * Display a listing of the resource.
+     * List all academic years ordered from most recent to oldest.
      */
-    public function index()
+    public function index(): JsonResponse
     {
-        //
+        $years = AcademicYear::query()
+            ->withCount('schoolClasses')
+            ->orderByDesc('starts_on')
+            ->get();
+
+        return $this->successResponse(
+            AcademicYearResource::collection($years),
+            'Liste des années scolaires récupérée.'
+        );
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Create a new academic year (and ensure at most one is marked current).
      */
-    public function store(Request $request)
+    public function store(StoreAcademicYearRequest $request): JsonResponse
     {
-        //
+        $data = $request->validated();
+
+        $academicYear = DB::transaction(function () use ($data) {
+            if (!empty($data['is_current'])) {
+                AcademicYear::query()->update(['is_current' => false]);
+            }
+
+            return AcademicYear::create($data);
+        });
+
+        return $this->successResponse(
+            new AcademicYearResource($academicYear),
+            'Année scolaire créée avec succès.',
+            201
+        );
     }
 
     /**
-     * Display the specified resource.
+     * Show a single academic year.
      */
-    public function show(string $id)
+    public function show(AcademicYear $academicYear): JsonResponse
     {
-        //
+        $academicYear->loadCount('schoolClasses');
+
+        return $this->successResponse(
+            new AcademicYearResource($academicYear),
+            'Année scolaire récupérée.'
+        );
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update an academic year.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateAcademicYearRequest $request, AcademicYear $academicYear): JsonResponse
     {
-        //
+        $data = $request->validated();
+
+        DB::transaction(function () use ($academicYear, $data) {
+            if (!empty($data['is_current'])) {
+                AcademicYear::query()
+                    ->whereKeyNot($academicYear->id)
+                    ->update(['is_current' => false]);
+            }
+
+            $academicYear->update($data);
+        });
+
+        return $this->successResponse(
+            new AcademicYearResource($academicYear->fresh()->loadCount('schoolClasses')),
+            'Année scolaire mise à jour.'
+        );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Delete an academic year when it has no dependent classes or schedules.
      */
-    public function destroy(string $id)
+    public function destroy(AcademicYear $academicYear): JsonResponse
     {
-        //
+        if ($academicYear->schoolClasses()->exists() || $academicYear->schedules()->exists()) {
+            return $this->errorResponse(
+                'Impossible de supprimer cette année scolaire car elle contient des classes ou des emplois du temps.',
+                409
+            );
+        }
+
+        $academicYear->delete();
+
+        return $this->successResponse(null, 'Année scolaire supprimée.');
     }
 }

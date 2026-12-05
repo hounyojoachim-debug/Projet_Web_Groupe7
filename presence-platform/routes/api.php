@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AcademicYearController;
+use App\Http\Controllers\Api\CourseController;
 use App\Http\Controllers\Api\ParentStudentController;
 use App\Http\Controllers\Api\SchoolClassController;
 use App\Http\Controllers\Api\StudentController;
@@ -20,3 +21,6 @@ Route::get('classes/{schoolClass}/schedule', [SchoolClassController::class, 'sch
 // @Zanken : Élèves et Liens parent-élève
 Route::apiResource('students', StudentController::class);
 Route::apiResource('parent-students', ParentStudentController::class);
+
+// @Zanken : Matières / Cours
+Route::apiResource('courses', CourseController::class);

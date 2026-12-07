@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AcademicYearController;
 use App\Http\Controllers\Api\CourseController;
 use App\Http\Controllers\Api\ParentStudentController;
+use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\SchoolClassController;
 use App\Http\Controllers\Api\StudentController;
 use Illuminate\Http\Request;
@@ -22,5 +23,6 @@ Route::get('classes/{schoolClass}/schedule', [SchoolClassController::class, 'sch
 Route::apiResource('students', StudentController::class);
 Route::apiResource('parent-students', ParentStudentController::class);
 
-// @Zanken : Matières / Cours
+// @Zanken : Matières / Cours et Emplois du temps
 Route::apiResource('courses', CourseController::class);
+Route::apiResource('schedules', ScheduleController::class);

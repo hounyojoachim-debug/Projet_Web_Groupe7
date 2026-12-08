@@ -17,19 +17,37 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'me']);
 
-    // @Zanken : Années scolaires et Classes
-    Route::apiResource('academic-years', AcademicYearController::class);
-    Route::apiResource('classes', SchoolClassController::class)->parameters(['classes' => 'schoolClass']);
-    Route::get('classes/{schoolClass}/students', [SchoolClassController::class, 'students']);
-    Route::get('classes/{schoolClass}/schedule', [SchoolClassController::class, 'schedule']);
+    // Consultation des référentiels et programmes par les profils connectés.
+    Route::middleware('role:admin,direction,teacher,parent,student')->group(function () {
+        Route::get('academic-years', [AcademicYearController::class, 'index']);
+        Route::get('academic-years/{academic_year}', [AcademicYearController::class, 'show']);
+        Route::get('classes', [SchoolClassController::class, 'index']);
+        Route::get('classes/{schoolClass}', [SchoolClassController::class, 'show']);
+        Route::get('classes/{schoolClass}/schedule', [SchoolClassController::class, 'schedule']);
+        Route::get('courses', [CourseController::class, 'index']);
+        Route::get('courses/{course}', [CourseController::class, 'show']);
+    });
 
-    // @Zanken : Élèves et Liens parent-élève
-    Route::apiResource('students', StudentController::class);
-    Route::apiResource('parent-students', ParentStudentController::class);
+    // Les listes nominatives sont réservées au personnel.
+    Route::middleware('role:admin,direction,teacher')->group(function () {
+        Route::get('classes/{schoolClass}/students', [SchoolClassController::class, 'students']);
+        Route::get('students', [StudentController::class, 'index']);
+        Route::get('students/{student}', [StudentController::class, 'show']);
 
-    // @Zanken : Matières / Cours et Emplois du temps
-    Route::apiResource('courses', CourseController::class);
-    Route::apiResource('schedules', ScheduleController::class);
+        // Les parents et élèves consultent le programme via leur classe, pas le catalogue complet.
+        Route::get('schedules', [ScheduleController::class, 'index']);
+        Route::get('schedules/{schedule}', [ScheduleController::class, 'show']);
+    });
+
+    // Écritures administratives réservées à l'administration.
+    Route::middleware('role:admin,direction')->group(function () {
+        Route::apiResource('academic-years', AcademicYearController::class)->parameters(['academic-years' => 'academic_year'])->except(['index', 'show']);
+        Route::apiResource('classes', SchoolClassController::class)->parameters(['classes' => 'schoolClass'])->except(['index', 'show']);
+        Route::apiResource('students', StudentController::class)->except(['index', 'show']);
+        Route::apiResource('parent-students', ParentStudentController::class);
+        Route::apiResource('courses', CourseController::class)->except(['index', 'show']);
+        Route::apiResource('schedules', ScheduleController::class)->except(['index', 'show']);
+    });
 
     Route::middleware('role:admin,direction,teacher')->group(function () {
         Route::get('/attendance-sessions', [AttendanceController::class, 'index']);

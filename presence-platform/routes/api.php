@@ -11,13 +11,16 @@ use App\Http\Controllers\Api\SchoolClassController;
 use App\Http\Controllers\Api\StudentController;
 use Illuminate\Support\Facades\Route;
 
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'me']);
+    Route::patch('/user', [AuthController::class, 'update']);
 
-    // Consultation des référentiels et programmes par les profils connectés.
     Route::middleware('role:admin,direction,teacher,parent,student')->group(function () {
         Route::get('academic-years', [AcademicYearController::class, 'index']);
         Route::get('academic-years/{academic_year}', [AcademicYearController::class, 'show']);
@@ -28,18 +31,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('courses/{course}', [CourseController::class, 'show']);
     });
 
-    // Les listes nominatives sont réservées au personnel.
     Route::middleware('role:admin,direction,teacher')->group(function () {
         Route::get('classes/{schoolClass}/students', [SchoolClassController::class, 'students']);
         Route::get('students', [StudentController::class, 'index']);
         Route::get('students/{student}', [StudentController::class, 'show']);
-
-        // Les parents et élèves consultent le programme via leur classe, pas le catalogue complet.
         Route::get('schedules', [ScheduleController::class, 'index']);
         Route::get('schedules/{schedule}', [ScheduleController::class, 'show']);
     });
 
-    // Écritures administratives réservées à l'administration.
     Route::middleware('role:admin,direction')->group(function () {
         Route::apiResource('academic-years', AcademicYearController::class)->parameters(['academic-years' => 'academic_year'])->except(['index', 'show']);
         Route::apiResource('classes', SchoolClassController::class)->parameters(['classes' => 'schoolClass'])->except(['index', 'show']);

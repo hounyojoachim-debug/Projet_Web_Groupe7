@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Notifications\ApiResetPasswordNotification;
 
 #[Fillable(['name', 'email', 'password', 'role', 'phone'])]
 #[Hidden(['password', 'remember_token'])]
@@ -36,4 +37,9 @@ class User extends Authenticatable
     public function studentProfile() { return $this->hasOne(Student::class); }
     public function teachingSchedules() { return $this->hasMany(Schedule::class, 'teacher_id'); }
     public function openedAttendanceSessions() { return $this->hasMany(AttendanceSession::class, 'opened_by'); }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ApiResetPasswordNotification($token));
+    }
 }

@@ -121,8 +121,21 @@ class SchoolClassController extends Controller
     /**
      * Get the weekly course schedule for the given class.
      */
-    public function schedule(SchoolClass $schoolClass): JsonResponse
+    public function schedule(Request $request, SchoolClass $schoolClass): JsonResponse
     {
+        $user = $request->user();
+        $canView = match ($user->role) {
+            'admin', 'direction' => true,
+            'teacher' => $schoolClass->schedules()->where('teacher_id', $user->id)->exists(),
+            'student' => $user->studentProfile()->where('school_class_id', $schoolClass->id)->exists(),
+            'parent' => $user->children()->where('school_class_id', $schoolClass->id)->exists(),
+            default => false,
+        };
+
+        if (!$canView) {
+            return $this->errorResponse('Vous ne pouvez consulter que le programme de votre classe ou de celle de votre enfant.', 403);
+        }
+        
         $schedules = $schoolClass->schedules()
             ->with(['course', 'teacher'])
             ->where('is_active', true)

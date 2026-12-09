@@ -62,8 +62,14 @@ class ScheduleController extends Controller
     /**
      * Show a single schedule slot.
      */
-    public function show(Schedule $schedule): JsonResponse
+    public function show(Request $request, Schedule $schedule): JsonResponse
     {
+        $user = $request->user();
+
+        if ($user->role === 'teacher' && (int) $schedule->teacher_id !== (int) $user->id) {
+            return $this->errorResponse('Vous ne pouvez consulter que vos propres emplois du temps.', 403);
+        }
+
         $schedule->load(['schoolClass', 'course', 'teacher']);
 
         return $this->successResponse(

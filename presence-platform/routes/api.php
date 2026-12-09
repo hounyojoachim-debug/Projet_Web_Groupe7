@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AbsenceRequestController;
 use App\Http\Controllers\Api\AcademicYearController;
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AttendanceController;
@@ -61,4 +62,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::middleware('role:student')->post('/attendance/scan', [AttendanceController::class, 'scan']);
 });
+
+// @Rama : Demandes liées aux absences
+Route::get('absence-requests', [AbsenceRequestController::class, 'index']);
+Route::post('absence-requests', [AbsenceRequestController::class, 'store']);
+Route::get('absence-requests/{absenceRequest}', [AbsenceRequestController::class, 'show']);
+Route::patch('absence-requests/{absenceRequest}/review', [AbsenceRequestController::class, 'review']);
 

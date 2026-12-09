@@ -1,14 +1,14 @@
 .app{
     .conteneur-accueil{
-        background-color: rgb(0, 95, 154);
+        background-color: rgba(0, 157, 255, 0.941);
         display: flex;
         justify-content: center;
         position: relative;
-        padding-bottom: 20px;
+        padding-bottom: 0%;
     }
 
     position: relative;
-    padding-bottom: 20px;
+    padding-bottom: 100%;
 
     /*&::before{
         content: "";

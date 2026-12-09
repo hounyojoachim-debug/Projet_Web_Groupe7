@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AcademicYearController;
+use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CourseController;
@@ -20,6 +21,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'me']);
     Route::patch('/user', [AuthController::class, 'update']);
+    Route::post('/admin/users', [AdminUserController::class, 'store'])->middleware('role:admin,direction');
+    Route::delete('/admin/users/{user}', [AdminUserController::class, 'destroy'])->middleware('role:direction');
 
     Route::middleware('role:admin,direction,teacher,parent,student')->group(function () {
         Route::get('academic-years', [AcademicYearController::class, 'index']);
@@ -58,3 +61,4 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::middleware('role:student')->post('/attendance/scan', [AttendanceController::class, 'scan']);
 });
+

@@ -28,6 +28,8 @@ class AttendanceController extends Controller
             ->orderByDesc('session_date')
             ->paginate(25);
 
+        $sessions->getCollection()->each(fn (AttendanceSession $session) => $session->makeHidden('qr_token'));
+
         return response()->json(['message' => 'Séances de présence récupérées.', 'data' => $sessions]);
     }
 
@@ -46,9 +48,13 @@ class AttendanceController extends Controller
             $data['notes'] ?? null,
         );
 
+        if ($request->user()->role !== 'teacher') {
+            $session->makeHidden('qr_token');
+        }
+
         return response()->json([
             'message' => 'Liste de présence ouverte.',
-            'data' => ['session' => $session, 'qr_token' => $session->qr_token],
+            'data' => ['session' => $session, 'qr_token' => $request->user()->role === 'teacher' ? $session->qr_token : null],
         ], 201);
     }
 
@@ -76,6 +82,7 @@ class AttendanceController extends Controller
     public function close(AttendanceSession $attendanceSession, Request $request, AttendanceService $service): JsonResponse
     {
         $session = $service->close($attendanceSession, $request->user());
+        $session->makeHidden('qr_token');
 
         return response()->json(['message' => 'Séance clôturée et absences transmises aux parents.', 'data' => $session]);
     }

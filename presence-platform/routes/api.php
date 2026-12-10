@@ -52,20 +52,26 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('schedules', ScheduleController::class)->except(['index', 'show']);
     });
 
+    Route::middleware('role:direction')->group(function () {
+        Route::get('absence-requests', [AbsenceRequestController::class, 'index']);
+        Route::patch('absence-requests/{absenceRequest}/review', [AbsenceRequestController::class, 'review']);
+        Route::get('absence-requests/{absenceRequest}', [AbsenceRequestController::class, 'show']);
+    });
+
     Route::middleware('role:admin,direction,teacher')->group(function () {
         Route::get('/attendance-sessions', [AttendanceController::class, 'index']);
         Route::post('/attendance-sessions', [AttendanceController::class, 'open']);
-        Route::post('/attendance-sessions/{attendanceSession}/mark', [AttendanceController::class, 'mark']);
         Route::post('/attendance-sessions/{attendanceSession}/close', [AttendanceController::class, 'close']);
         Route::get('/reports/attendance', [ReportController::class, 'attendance']);
     });
 
+    Route::post('/attendance-sessions/{attendanceSession}/mark', [AttendanceController::class, 'mark'])->middleware('role:direction,teacher');
+
     Route::middleware('role:student')->post('/attendance/scan', [AttendanceController::class, 'scan']);
+
+    Route::middleware('role:student,parent')->group(function () {
+        Route::get('absence-requests', [AbsenceRequestController::class, 'index']);
+        Route::post('absence-requests', [AbsenceRequestController::class, 'store']);
+        Route::get('absence-requests/{absenceRequest}', [AbsenceRequestController::class, 'show']);
+    });
 });
-
-// @Rama : Demandes liées aux absences
-Route::get('absence-requests', [AbsenceRequestController::class, 'index']);
-Route::post('absence-requests', [AbsenceRequestController::class, 'store']);
-Route::get('absence-requests/{absenceRequest}', [AbsenceRequestController::class, 'show']);
-Route::patch('absence-requests/{absenceRequest}/review', [AbsenceRequestController::class, 'review']);
-

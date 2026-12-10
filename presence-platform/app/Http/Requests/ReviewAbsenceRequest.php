@@ -8,14 +8,13 @@ class ReviewAbsenceRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->role === 'direction';
     }
 
     public function rules(): array
     {
         return [
             'status'         => ['required', 'in:approved,rejected'],
-            'reviewed_by'    => ['required', 'integer', 'exists:users,id'],
             'review_comment' => ['nullable', 'string'],
         ];
     }

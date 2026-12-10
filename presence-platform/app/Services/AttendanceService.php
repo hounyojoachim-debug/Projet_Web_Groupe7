@@ -8,6 +8,7 @@ use App\Models\Schedule;
 use App\Models\Student;
 use App\Models\User;
 use App\Notifications\StudentAbsenceNotification;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -46,8 +47,12 @@ class AttendanceService
     public function mark(AttendanceSession $session, User $actor, int $studentId, string $status, ?string $comment = null): Attendance
     {
         $session->loadMissing('schedule');
-        $this->authorizeSchedule($session->schedule, $actor);
         $this->ensureOpen($session);
+
+        if (! in_array($actor->role, ['direction', 'teacher'], true)) {
+            throw new AccessDeniedHttpException('Seuls la direction et l’enseignant peuvent marquer les présences.');
+        }
+        $this->authorizeSchedule($session->schedule, $actor);
 
         $student = Student::whereKey($studentId)
             ->where('school_class_id', $session->schedule->school_class_id)
@@ -78,9 +83,12 @@ class AttendanceService
             throw new AccessDeniedHttpException('Cette séance ne correspond pas à votre classe.');
         }
 
+        $startsAt = Carbon::parse($session->session_date->toDateString().' '.$session->schedule->getRawOriginal('starts_at'));
+        $status = now()->greaterThanOrEqualTo($startsAt->copy()->addMinutes(30)) ? 'late' : 'present';
+
         return Attendance::updateOrCreate(
             ['attendance_session_id' => $session->id, 'student_id' => $student->id],
-            ['marked_by' => $actor->id, 'status' => 'present', 'method' => 'qr', 'marked_at' => now()],
+            ['marked_by' => $actor->id, 'status' => $status, 'method' => 'qr', 'marked_at' => now()],
         )->load('student');
     }
 

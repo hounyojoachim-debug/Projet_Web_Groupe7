@@ -1,14 +1,19 @@
 .app{
+    width: 100%;
     .conteneur-accueil{
-        background-color: rgba(0, 157, 255, 0.941);
+        width: 100%;
+        min-height: 100vh;
+        background-color: #f4f7fb;
         display: flex;
         justify-content: center;
         position: relative;
-        padding-bottom: 0%;
+        padding-bottom: 0;
     }
 
+    .conteneur-accueil > .accueil { width: 100%; min-width: 0; }
+
     position: relative;
-    padding-bottom: 100%;
+    min-height: 100vh;
 
     /*&::before{
         content: "";

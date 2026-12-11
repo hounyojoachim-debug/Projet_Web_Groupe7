@@ -1,0 +1,65 @@
+html { min-width: 320px; scroll-behavior: smooth; }
+body { min-width: 320px; overflow-x: hidden; }
+button, input, select, textarea { max-width: 100%; }
+img, video { max-width: 100%; }
+
+@media (max-width: 980px) {
+  .navbar .laptop { flex-wrap: wrap; justify-content: flex-start; }
+  .navbar .navigation { min-width: 0; flex: 1 1 360px; }
+  .navbar .navbar-account { margin-left: auto; }
+  .navbar .links-conteneur { gap: 4px; }
+  .navbar .link { padding-right: 9px; padding-left: 9px; font-size: 0.82rem; }
+  .platform-header { gap: 16px; }
+  .presence-student-card { gap: 18px; }
+  .home-quick-links { gap: 10px; }
+}
+
+@media (max-width: 760px) {
+  .navbar .laptop { width: calc(100% - 28px); }
+  .navbar .navigation { width: 100%; flex: 1 1 100%; }
+  .navbar .links-conteneur { width: 100%; }
+  .navbar .links-conteneur li { flex: 0 0 auto; }
+  .navbar .navbar-account { align-self: flex-end; margin-left: 0; }
+  .connexion-page { width: calc(100% - 24px); }
+  .platform-page { width: calc(100% - 28px); }
+  .platform-header h1 { overflow-wrap: anywhere; }
+  .platform-card { min-width: 0; }
+}
+
+@media (max-width: 560px) {
+  .platform-page { padding-top: 26px; }
+  .platform-header { margin-bottom: 20px; }
+  .platform-form { grid-template-columns: minmax(0, 1fr); }
+  .platform-form .full-width { grid-column: auto; }
+  .platform-actions { align-items: stretch; }
+  .platform-actions > .platform-button,
+  .platform-actions > .platform-link-button { flex: 1 1 100%; }
+  .platform-filter-row { align-items: stretch; flex-direction: column; }
+  .platform-filter-row input, .platform-filter-row select { width: 100%; }
+  .admin-user-filters { grid-template-columns: minmax(0, 1fr); }
+  .admin-user-filters button { grid-column: auto; justify-self: stretch; }
+  .admin-item { align-items: flex-start; }
+  .admin-user-row { align-items: center; }
+  .admin-user-info { max-width: calc(100% - 46px); }
+  .programme-item { padding: 16px; }
+  .demande-top { align-items: flex-start; }
+  .demande-top .platform-badge { flex: 0 0 auto; }
+  .demande-review .platform-button { flex: 1 1 calc(50% - 8px); }
+  .presence-qr-frame { width: min(250px, 100%); height: auto; aspect-ratio: 1; }
+  .presence-card { padding: 19px; }
+  .presence-empty { padding: 34px 20px; }
+  .notification-info-card { gap: 13px; }
+}
+
+@media (max-width: 380px) {
+  .navbar .Logo { font-size: 1.05rem; }
+  .navbar .link { padding: 0 6px; font-size: 0.74rem; }
+  .navbar .navbar-account { font-size: 0.72rem; }
+  .connexion-card { padding-right: 19px; padding-left: 19px; }
+  .presence-attendance-row { grid-template-columns: minmax(0, 1fr) 90px; }
+  .demande-top h3 { overflow-wrap: anywhere; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

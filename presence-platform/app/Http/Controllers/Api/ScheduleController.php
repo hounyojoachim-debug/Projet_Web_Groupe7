@@ -22,6 +22,7 @@ class ScheduleController extends Controller
     {
         $schedules = Schedule::query()
             ->with(['schoolClass', 'course', 'teacher'])
+            ->when($request->user()->role === 'teacher', fn ($q) => $q->where('teacher_id', $request->user()->id))
             ->when($request->filled('academic_year_id'), fn ($q) => $q->where('academic_year_id', $request->integer('academic_year_id')))
             ->when($request->filled('school_class_id'), fn ($q) => $q->where('school_class_id', $request->integer('school_class_id')))
             ->when($request->filled('teacher_id'), fn ($q) => $q->where('teacher_id', $request->integer('teacher_id')))
@@ -93,6 +94,11 @@ class ScheduleController extends Controller
             'room' => $schedule->room,
             'is_active' => $schedule->is_active,
         ], $request->validated());
+
+        $classAcademicYearId = \App\Models\SchoolClass::whereKey($merged['school_class_id'])->value('academic_year_id');
+        if ((int) $classAcademicYearId !== (int) $merged['academic_year_id']) {
+            return $this->errorResponse('La classe doit appartenir à l’année scolaire sélectionnée.', 422);
+        }
 
         if ($merged['ends_at'] <= $merged['starts_at']) {
             return $this->errorResponse("L'heure de fin doit être postérieure à l'heure de début.", 422);

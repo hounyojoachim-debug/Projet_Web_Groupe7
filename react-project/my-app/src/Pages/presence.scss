@@ -1,0 +1,450 @@
+.presence-page {
+  width: min(1120px, calc(100% - 48px));
+  min-height: calc(100vh - 82px);
+  margin: 0 auto;
+  padding: 54px 0 72px;
+  color: #17233f;
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+.presence-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+
+  h1 {
+    margin-top: 9px;
+    color: #15264a;
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.055em;
+    line-height: 1.08;
+  }
+
+  p {
+    margin-top: 12px;
+    color: #66738d;
+    font-size: 1rem;
+  }
+}
+
+.presence-kicker,
+.presence-card-eyebrow {
+  color: #ed8c20;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.presence-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  padding: 11px 16px;
+  border: 1px solid #e5eaf2;
+  border-radius: 999px;
+  background: #fff;
+  color: #52617d;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.presence-user-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #27b47e;
+  box-shadow: 0 0 0 4px #e5f7ef;
+}
+
+.presence-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 0.86fr);
+  align-items: stretch;
+  gap: 22px;
+}
+
+.presence-card,
+.presence-empty {
+  border: 1px solid #e9edf4;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgba(31, 55, 101, 0.08);
+}
+
+.presence-card {
+  padding: 32px;
+
+  h2 {
+    margin-top: 10px;
+    color: #19294d;
+    font-size: 1.55rem;
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    margin-top: 10px;
+    color: #78849a;
+    font-size: 0.94rem;
+    line-height: 1.65;
+  }
+}
+
+.presence-card-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  margin-bottom: 24px;
+  border-radius: 15px;
+  background: #fff3e5;
+  color: #ee8b1d;
+  font-size: 1.35rem;
+}
+
+.presence-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 26px;
+
+  label {
+    color: #293a5c;
+    font-size: 0.87rem;
+    font-weight: 750;
+  }
+
+  select,
+  input {
+    width: 100%;
+    min-height: 50px;
+    padding: 0 14px;
+    border: 1px solid #dfe5ef;
+    border-radius: 11px;
+    outline: none;
+    background: #fbfcfe;
+    color: #243555;
+    font: inherit;
+    font-size: 0.9rem;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+
+    &:focus {
+      border-color: #078ce0;
+      box-shadow: 0 0 0 3px rgba(0, 157, 255, 0.13);
+    }
+  }
+}
+
+.presence-hint {
+  color: #8994a8;
+  font-size: 0.82rem;
+}
+
+.presence-button,
+.presence-primary-link {
+  display: inline-flex;
+  min-height: 49px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 11px;
+  background: #078fe3;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 750;
+  text-decoration: none;
+  transition: background 160ms ease, transform 160ms ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #0878c2;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.presence-qr-card {
+  display: flex;
+  min-height: 430px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  &.is-active {
+    justify-content: flex-start;
+  }
+
+  h2 {
+    margin-bottom: 18px;
+  }
+}
+
+.presence-qr-frame {
+  display: grid;
+  width: 250px;
+  height: 250px;
+  place-items: center;
+  padding: 10px;
+  border: 1px solid #eef1f6;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(25, 49, 92, 0.08);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.presence-qr-loading {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  color: #8994a8;
+  font-size: 0.82rem;
+
+  svg {
+    animation: presence-spin 1s linear infinite;
+    color: #078fe3;
+    font-size: 1.5rem;
+  }
+}
+
+.presence-qr-caption {
+  max-width: 310px;
+  margin: 14px 0 19px !important;
+  font-size: 0.82rem !important;
+}
+
+.presence-button--small { min-height: 34px; padding: 0 10px; font-size: 0.76rem; }
+
+.presence-attendance-list {
+  width: 100%;
+  margin-top: 25px;
+  text-align: left;
+
+  h3 { margin: 0 0 8px; color: #293a5c; font-size: 0.95rem; }
+}
+
+.presence-attendance-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) 120px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-top: 1px solid #edf0f5;
+  color: #465570;
+  font-size: 0.8rem;
+
+  select { min-width: 0; height: 34px; padding: 0 7px; border: 1px solid #dfe5ef; border-radius: 7px; background: #fff; color: #334361; font: inherit; }
+}
+
+.presence-button--outline {
+  border: 1px solid #f2c0a6;
+  background: #fff;
+  color: #bd5427;
+
+  &:hover:not(:disabled) {
+    background: #fff6f1;
+    color: #a93d17;
+  }
+}
+
+.presence-qr-placeholder {
+  max-width: 300px;
+}
+
+.presence-qr-placeholder-icon,
+.presence-camera-placeholder {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  border: 1px dashed #d9e1ed;
+  border-radius: 19px;
+  background: #f7f9fc;
+  color: #a5b0c3;
+}
+
+.presence-qr-placeholder-icon {
+  width: 86px;
+  height: 86px;
+  font-size: 2rem;
+}
+
+.presence-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+
+  svg {
+    flex: 0 0 auto;
+    font-size: 1.15rem;
+  }
+}
+
+.presence-alert--error {
+  border: 1px solid #f2cecb;
+  background: #fff4f2;
+  color: #a23f35;
+}
+
+.presence-alert--success {
+  border: 1px solid #cdebdc;
+  background: #effaf4;
+  color: #26724d;
+}
+
+.presence-student-card {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(260px, 1fr) minmax(250px, 0.9fr);
+  align-items: center;
+  gap: 28px;
+
+  .presence-card-icon {
+    margin-bottom: 24px;
+  }
+}
+
+.presence-scan-copy .presence-button {
+  margin-top: 24px;
+}
+
+.presence-scanner-wrap {
+  position: relative;
+  display: grid;
+  min-height: 270px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid #dfe6f0;
+  border-radius: 17px;
+  background: #f5f8fc;
+}
+
+.presence-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 270px;
+  object-fit: cover;
+}
+
+.presence-camera-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.82rem;
+
+  svg {
+    font-size: 1.8rem;
+  }
+}
+
+.presence-scan-frame {
+  position: absolute;
+  width: 58%;
+  aspect-ratio: 1;
+  border: 3px solid #ff9a2f;
+  border-radius: 19px;
+  box-shadow: 0 0 0 999px rgba(16, 30, 54, 0.18);
+  pointer-events: none;
+}
+
+.presence-token-form {
+  margin-top: 0;
+}
+
+.presence-empty {
+  max-width: 650px;
+  margin: 6vh auto;
+  padding: 54px;
+  text-align: center;
+
+  h1 {
+    margin-top: 12px;
+    color: #15264a;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    letter-spacing: -0.05em;
+  }
+
+  p {
+    margin: 14px auto 24px;
+    color: #77839a;
+    line-height: 1.65;
+  }
+}
+
+@keyframes presence-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 900px) {
+  .presence-student-card {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .presence-token-form {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .presence-page {
+    width: min(100% - 28px, 560px);
+    padding-top: 34px;
+  }
+
+  .presence-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .presence-grid,
+  .presence-student-card {
+    grid-template-columns: 1fr;
+  }
+
+  .presence-card {
+    padding: 24px;
+  }
+
+  .presence-qr-card {
+    min-height: 350px;
+  }
+
+  .presence-token-form {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 470px) {
+  .presence-attendance-row { grid-template-columns: 1fr 100px; }
+  .presence-attendance-row button { grid-column: 1 / -1; }
+}

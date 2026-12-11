@@ -22,9 +22,13 @@ class SchoolClassController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $user = $request->user();
         $classes = SchoolClass::query()
             ->with('academicYear')
             ->withCount('students')
+            ->when($user->role === 'teacher', fn ($q) => $q->whereHas('schedules', fn ($schedules) => $schedules->where('teacher_id', $user->id)))
+            ->when($user->role === 'student', fn ($q) => $q->whereHas('students', fn ($students) => $students->where('user_id', $user->id)))
+            ->when($user->role === 'parent', fn ($q) => $q->whereHas('students.parents', fn ($parents) => $parents->whereKey($user->id)))
             ->when($request->filled('academic_year_id'), fn ($q) => $q->where('academic_year_id', $request->integer('academic_year_id')))
             ->when($request->filled('level'), fn ($q) => $q->where('level', $request->string('level')))
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -60,8 +64,9 @@ class SchoolClassController extends Controller
     /**
      * Show a single school class.
      */
-    public function show(SchoolClass $schoolClass): JsonResponse
+    public function show(Request $request, SchoolClass $schoolClass): JsonResponse
     {
+        abort_unless($this->canViewClass($request->user(), $schoolClass), 403, 'Vous ne pouvez consulter que les classes auxquelles vous êtes rattaché.');
         $schoolClass->load('academicYear')->loadCount('students');
 
         return $this->successResponse(
@@ -89,9 +94,9 @@ class SchoolClassController extends Controller
      */
     public function destroy(SchoolClass $schoolClass): JsonResponse
     {
-        if ($schoolClass->students()->exists()) {
+        if ($schoolClass->students()->exists() || $schoolClass->schedules()->exists()) {
             return $this->errorResponse(
-                'Impossible de supprimer cette classe car elle contient des élèves.',
+                'Impossible de supprimer cette classe car elle contient des élèves ou des emplois du temps.',
                 409
             );
         }
@@ -104,8 +109,9 @@ class SchoolClassController extends Controller
     /**
      * List all students enrolled in the given class.
      */
-    public function students(SchoolClass $schoolClass): JsonResponse
+    public function students(Request $request, SchoolClass $schoolClass): JsonResponse
     {
+        abort_unless($this->canViewClass($request->user(), $schoolClass), 403, 'Vous ne pouvez consulter que les élèves de vos classes.');
         $students = $schoolClass->students()
             ->with('parents')
             ->orderBy('last_name')
@@ -123,16 +129,7 @@ class SchoolClassController extends Controller
      */
     public function schedule(Request $request, SchoolClass $schoolClass): JsonResponse
     {
-        $user = $request->user();
-        $canView = match ($user->role) {
-            'admin', 'direction' => true,
-            'teacher' => $schoolClass->schedules()->where('teacher_id', $user->id)->exists(),
-            'student' => $user->studentProfile()->where('school_class_id', $schoolClass->id)->exists(),
-            'parent' => $user->children()->where('school_class_id', $schoolClass->id)->exists(),
-            default => false,
-        };
-
-        if (!$canView) {
+        if (! $this->canViewClass($request->user(), $schoolClass)) {
             return $this->errorResponse('Vous ne pouvez consulter que le programme de votre classe ou de celle de votre enfant.', 403);
         }
         
@@ -147,5 +144,16 @@ class SchoolClassController extends Controller
             ScheduleResource::collection($schedules),
             'Emploi du temps de la classe récupéré.'
         );
+    }
+
+    private function canViewClass(\App\Models\User $user, SchoolClass $schoolClass): bool
+    {
+        return match ($user->role) {
+            'admin', 'direction' => true,
+            'teacher' => $schoolClass->schedules()->where('teacher_id', $user->id)->exists(),
+            'student' => $user->studentProfile()->where('school_class_id', $schoolClass->id)->exists(),
+            'parent' => $user->children()->where('school_class_id', $schoolClass->id)->exists(),
+            default => false,
+        };
     }
 }

@@ -13,7 +13,6 @@ use App\Models\User;
 use App\Notifications\StudentAbsenceNotification;
 use App\Services\AttendanceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -23,8 +22,6 @@ class AttendanceAbsenceNotificationTest extends TestCase
 
     public function test_closing_a_session_notifies_only_parents_of_absent_students(): void
     {
-        Notification::fake();
-
         $admin = User::factory()->create(['role' => 'admin']);
         $teacher = User::factory()->create(['role' => 'teacher']);
         $presentParent = User::factory()->create(['role' => 'parent']);
@@ -93,7 +90,12 @@ class AttendanceAbsenceNotificationTest extends TestCase
 
         app(AttendanceService::class)->close($session, $admin);
 
-        Notification::assertSentTo($absentParent, StudentAbsenceNotification::class);
-        Notification::assertNotSentTo($presentParent, StudentAbsenceNotification::class);
+        $this->assertDatabaseCount('notifications', 1);
+        $absenceNotification = $absentParent->notifications()->firstOrFail();
+        $this->assertSame(StudentAbsenceNotification::class, $absenceNotification->type);
+        $this->assertSame('student_absence', $absenceNotification->data['category']);
+        $this->assertSame('Eleve Absent', $absenceNotification->data['student']['name']);
+        $this->assertSame(1, $absenceNotification->data['consecutive_absences']);
+        $this->assertSame(0, $presentParent->notifications()->count());
     }
 }

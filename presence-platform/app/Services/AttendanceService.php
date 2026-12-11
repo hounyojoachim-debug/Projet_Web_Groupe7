@@ -106,14 +106,12 @@ class AttendanceService
             $locked->update(['status' => 'closed', 'closed_at' => now()]);
         });
 
-        $session->refresh()->load(['attendances.student.parents']);
+        $session->refresh()->load(['schedule.course', 'attendances.student.parents']);
         foreach ($session->attendances->where('status', 'absent') as $attendance) {
             $student = $attendance->student;
             $consecutiveAbsences = $this->consecutiveAbsences($student);
             foreach ($student->parents->where('role', 'parent') as $parent) {
-                if ($parent->email) {
-                    $parent->notify(new StudentAbsenceNotification($student, $session, $consecutiveAbsences));
-                }
+                $parent->notify(new StudentAbsenceNotification($student, $session, $consecutiveAbsences));
             }
         }
 

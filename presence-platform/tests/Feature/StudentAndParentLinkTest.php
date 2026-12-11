@@ -82,7 +82,9 @@ class StudentAndParentLinkTest extends TestCase
     public function test_parent_student_link_crud_and_single_primary_contact(): void
     {
         $class = $this->createClass();
+        $studentUser = User::factory()->create(['role' => 'student']);
         $studentId = $this->postJson('/api/students', [
+            'user_id' => $studentUser->id,
             'school_class_id' => $class->id,
             'student_number' => 'EL-2026-101',
             'first_name' => 'Awa',
@@ -101,6 +103,7 @@ class StudentAndParentLinkTest extends TestCase
 
         $link1->assertCreated()
             ->assertJsonPath('data.is_primary_contact', true);
+        $this->assertSame('parent_link_created', $parent1->notifications()->firstOrFail()->data['category']);
 
         // Duplicate (parent_id, student_id) pair is rejected
         $this->postJson('/api/parent-students', [
@@ -118,6 +121,8 @@ class StudentAndParentLinkTest extends TestCase
 
         $link2->assertCreated()
             ->assertJsonPath('data.is_primary_contact', true);
+        $this->assertSame(1, $parent2->notifications()->count());
+        $this->assertSame(3, $studentUser->notifications()->count());
 
         $this->assertDatabaseHas('parent_students', [
             'id' => $link1->json('data.id'),
@@ -130,5 +135,85 @@ class StudentAndParentLinkTest extends TestCase
 
         $this->deleteJson('/api/parent-students/'.$link2->json('data.id'))
             ->assertOk();
+    }
+
+    public function test_student_profiles_and_parent_links_require_matching_account_roles(): void
+    {
+        $class = $this->createClass();
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $studentUser = User::factory()->create(['role' => 'student']);
+        $parentUser = User::factory()->create(['role' => 'parent']);
+
+        $this->postJson('/api/students', [
+            'user_id' => $teacher->id,
+            'school_class_id' => $class->id,
+            'student_number' => 'EL-2026-501',
+            'first_name' => 'Compte',
+            'last_name' => 'Professeur',
+        ])->assertUnprocessable();
+
+        $studentId = $this->postJson('/api/students', [
+            'user_id' => $studentUser->id,
+            'school_class_id' => $class->id,
+            'student_number' => 'EL-2026-502',
+            'first_name' => 'Awa',
+            'last_name' => 'Élève',
+        ])->assertCreated()->json('data.id');
+        $this->assertSame('student_profile_created', $studentUser->notifications()->firstOrFail()->data['category']);
+
+        $this->postJson('/api/parent-students', [
+            'parent_id' => $teacher->id,
+            'student_id' => $studentId,
+        ])->assertUnprocessable();
+
+        $this->postJson('/api/parent-students', [
+            'parent_id' => $parentUser->id,
+            'student_id' => $studentId,
+        ])->assertCreated();
+        $this->assertSame('parent_link_created', $parentUser->notifications()->firstOrFail()->data['category']);
+        $this->assertSame(2, $studentUser->notifications()->count());
+
+        $this->deleteJson('/api/students/'.$studentId)->assertOk();
+        $this->assertSame('student_profile_deleted', $studentUser->notifications()->firstOrFail()->data['category']);
+        $this->assertSame('student_profile_deleted', $parentUser->notifications()->firstOrFail()->data['category']);
+    }
+
+    public function test_class_change_notifies_the_student_and_parents(): void
+    {
+        $year = AcademicYear::create([
+            'name' => '2026-2027',
+            'starts_on' => '2026-09-01',
+            'ends_on' => '2027-06-30',
+            'is_current' => true,
+        ]);
+        $classA = SchoolClass::create(['academic_year_id' => $year->id, 'name' => '3e A', 'level' => 'secondary', 'grade' => '3e']);
+        $classB = SchoolClass::create(['academic_year_id' => $year->id, 'name' => '3e B', 'level' => 'secondary', 'grade' => '3e']);
+        $studentUser = User::factory()->create(['role' => 'student']);
+        $parent = User::factory()->create(['role' => 'parent']);
+        $studentId = $this->postJson('/api/students', [
+            'user_id' => $studentUser->id,
+            'school_class_id' => $classA->id,
+            'student_number' => 'MOVE-001',
+            'first_name' => 'Awa',
+            'last_name' => 'Test',
+        ])->assertCreated()->json('data.id');
+        $linkId = $this->postJson('/api/parent-students', [
+            'parent_id' => $parent->id,
+            'student_id' => $studentId,
+            'relationship' => 'parent',
+        ])->assertCreated()->json('data.id');
+
+        $studentUser->notifications()->delete();
+        $parent->notifications()->delete();
+
+        $this->patchJson('/api/students/'.$studentId, ['school_class_id' => $classB->id])
+            ->assertOk()
+            ->assertJsonCount(1, 'data.parents');
+
+        $this->assertSame('student_class_changed', $studentUser->notifications()->firstOrFail()->data['category']);
+        $this->assertSame('student_class_changed', $parent->notifications()->firstOrFail()->data['category']);
+
+        $this->deleteJson('/api/parent-students/'.$linkId)->assertOk();
+        $this->assertSame('parent_link_removed', $parent->notifications()->firstOrFail()->data['category']);
     }
 }

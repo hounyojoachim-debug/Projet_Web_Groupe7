@@ -8,8 +8,11 @@ use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
 use App\Http\Resources\StudentResource;
 use App\Models\Student;
+use App\Models\User;
+use App\Notifications\SchoolActivityNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StudentController extends Controller
 {
@@ -22,6 +25,7 @@ class StudentController extends Controller
     {
         $students = Student::query()
             ->with(['schoolClass', 'parents'])
+            ->when($request->user()->role === 'teacher', fn ($q) => $q->whereHas('schoolClass.schedules', fn ($schedules) => $schedules->where('teacher_id', $request->user()->id)))
             ->when($request->filled('school_class_id'), fn ($q) => $q->where('school_class_id', $request->integer('school_class_id')))
             ->when($request->has('is_active'), fn ($q) => $q->where('is_active', $request->boolean('is_active')))
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -46,8 +50,26 @@ class StudentController extends Controller
      */
     public function store(StoreStudentRequest $request): JsonResponse
     {
-        $student = Student::create($request->validated());
-        $student->load(['schoolClass', 'parents']);
+        $student = DB::transaction(function () use ($request) {
+            $student = Student::create($request->validated());
+            $student->load(['schoolClass', 'parents', 'user']);
+
+            if ($student->user) {
+                $studentName = trim($student->first_name.' '.$student->last_name);
+                $student->user->notify(new SchoolActivityNotification(
+                    'student_profile_created',
+                    'Profil élève créé',
+                    'Un profil élève a été associé à votre compte dans la classe '.$student->schoolClass->name.'.',
+                    [
+                        'student' => ['id' => $student->id, 'name' => $studentName, 'student_number' => $student->student_number],
+                        'school_class' => ['id' => $student->schoolClass->id, 'name' => $student->schoolClass->name],
+                        'actor' => ['id' => $request->user()->id, 'name' => $request->user()->name],
+                    ],
+                ));
+            }
+
+            return $student;
+        });
 
         return $this->successResponse(
             new StudentResource($student),
@@ -59,8 +81,12 @@ class StudentController extends Controller
     /**
      * Show a single student with class and parents.
      */
-    public function show(Student $student): JsonResponse
+    public function show(Request $request, Student $student): JsonResponse
     {
+        if ($request->user()->role === 'teacher' && ! $student->schoolClass()->whereHas('schedules', fn ($schedules) => $schedules->where('teacher_id', $request->user()->id))->exists()) {
+            return $this->errorResponse('Vous ne pouvez consulter que les élèves de vos classes.', 403);
+        }
+
         $student->load(['schoolClass.academicYear', 'parents']);
 
         return $this->successResponse(
@@ -74,8 +100,58 @@ class StudentController extends Controller
      */
     public function update(UpdateStudentRequest $request, Student $student): JsonResponse
     {
+        $previousUserId = $student->user_id;
+        $previousClass = $student->schoolClass()->first();
         $student->update($request->validated());
-        $student->load(['schoolClass', 'parents']);
+        $student->load(['schoolClass', 'parents', 'user']);
+
+        $studentName = trim($student->first_name.' '.$student->last_name);
+        $actor = ['id' => $request->user()->id, 'name' => $request->user()->name];
+        $classChanged = $previousClass && (int) $previousClass->id !== (int) $student->school_class_id;
+
+        if ($previousUserId && (int) $previousUserId !== (int) $student->user_id) {
+            $previousUser = User::find($previousUserId);
+            $previousUser?->notify(new SchoolActivityNotification(
+                'student_profile_unlinked',
+                'Profil élève dissocié',
+                'Le profil de '.$studentName.' n’est plus associé à votre compte.',
+                ['student' => ['id' => $student->id, 'name' => $studentName], 'actor' => $actor],
+            ));
+        }
+
+        if ($student->user && (int) $previousUserId !== (int) $student->user_id) {
+            $student->user->notify(new SchoolActivityNotification(
+                'student_profile_linked',
+                'Profil élève associé',
+                'Le profil de '.$studentName.' a été associé à votre compte dans la classe '.$student->schoolClass->name.'.',
+                [
+                    'student' => ['id' => $student->id, 'name' => $studentName, 'student_number' => $student->student_number],
+                    'school_class' => ['id' => $student->schoolClass->id, 'name' => $student->schoolClass->name],
+                    'actor' => $actor,
+                ],
+            ));
+        }
+
+        if ($classChanged) {
+            $recipients = collect($student->parents);
+            if ($student->user && (int) $previousUserId === (int) $student->user_id) {
+                $recipients->push($student->user);
+            }
+            $recipients = $recipients->filter()->unique('id');
+            foreach ($recipients as $recipient) {
+                $recipient->notify(new SchoolActivityNotification(
+                    'student_class_changed',
+                    'Changement de classe',
+                    'Le profil de '.$studentName.' a été déplacé de '.$previousClass->name.' vers '.$student->schoolClass->name.'.',
+                    [
+                        'student' => ['id' => $student->id, 'name' => $studentName],
+                        'previous_class' => ['id' => $previousClass->id, 'name' => $previousClass->name],
+                        'school_class' => ['id' => $student->schoolClass->id, 'name' => $student->schoolClass->name],
+                        'actor' => $actor,
+                    ],
+                ));
+            }
+        }
 
         return $this->successResponse(
             new StudentResource($student),
@@ -86,7 +162,7 @@ class StudentController extends Controller
     /**
      * Delete a student when no attendance or absence request history exists.
      */
-    public function destroy(Student $student): JsonResponse
+    public function destroy(Request $request, Student $student): JsonResponse
     {
         if ($student->attendances()->exists() || $student->absenceRequests()->exists()) {
             return $this->errorResponse(
@@ -95,7 +171,28 @@ class StudentController extends Controller
             );
         }
 
-        $student->delete();
+        DB::transaction(function () use ($request, $student) {
+            $student->load(['user', 'parents', 'schoolClass']);
+            $studentName = trim($student->first_name.' '.$student->last_name);
+            $recipients = collect($student->parents)
+                ->push($student->user)
+                ->filter()
+                ->unique('id');
+            $student->delete();
+
+            foreach ($recipients as $recipient) {
+                $recipient->notify(new SchoolActivityNotification(
+                    'student_profile_deleted',
+                    'Profil élève supprimé',
+                    'Le profil de '.$studentName.' a été supprimé de la classe '.$student->schoolClass->name.'.',
+                    [
+                        'student' => ['id' => $student->id, 'name' => $studentName, 'student_number' => $student->student_number],
+                        'school_class' => ['id' => $student->schoolClass->id, 'name' => $student->schoolClass->name],
+                        'actor' => ['id' => $request->user()->id, 'name' => $request->user()->name],
+                    ],
+                ));
+            }
+        });
 
         return $this->successResponse(null, 'Élève supprimé.');
     }

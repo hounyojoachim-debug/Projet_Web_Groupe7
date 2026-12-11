@@ -4,7 +4,6 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class AbsenceRequestResource extends JsonResource
 {
@@ -20,8 +19,7 @@ class AbsenceRequestResource extends JsonResource
             'start_date'     => $this->start_date?->toDateString(),
             'end_date'       => $this->end_date?->toDateString(),
             'reason'         => $this->reason,
-            'document_path'  => $this->document_path,
-            'document_url'   => $this->document_path ? Storage::url($this->document_path) : null,
+            'document_url'   => $this->document_path ? route('absence-requests.document', $this->id) : null,
             'status'         => $this->status,
             'review_comment' => $this->review_comment,
             'reviewed_at'    => $this->reviewed_at?->toISOString(),

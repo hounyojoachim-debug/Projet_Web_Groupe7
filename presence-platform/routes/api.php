@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AcademicYearController;
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\CourseController;
 use App\Http\Controllers\Api\ParentStudentController;
 use App\Http\Controllers\Api\ReportController;
@@ -22,8 +23,21 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'me']);
     Route::patch('/user', [AuthController::class, 'update']);
-    Route::post('/admin/users', [AdminUserController::class, 'store'])->middleware('role:admin,direction');
-    Route::delete('/admin/users/{user}', [AdminUserController::class, 'destroy'])->middleware('role:direction');
+
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+    Route::delete('/notifications', [NotificationController::class, 'destroyAll']);
+    Route::get('/notifications/{notification}', [NotificationController::class, 'show']);
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead']);
+    Route::patch('/notifications/{notification}/unread', [NotificationController::class, 'markAsUnread']);
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
+
+    Route::middleware('role:admin,direction')->group(function () {
+        Route::get('/admin/users', [AdminUserController::class, 'index']);
+        Route::post('/admin/users', [AdminUserController::class, 'store']);
+        Route::delete('/admin/users/{user}', [AdminUserController::class, 'destroy']);
+    });
 
     Route::middleware('role:admin,direction,teacher,parent,student')->group(function () {
         Route::get('academic-years', [AcademicYearController::class, 'index']);
@@ -57,6 +71,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('absence-requests/{absenceRequest}/review', [AbsenceRequestController::class, 'review']);
         Route::get('absence-requests/{absenceRequest}', [AbsenceRequestController::class, 'show']);
     });
+
+    Route::get('absence-requests/{absenceRequest}/document', [AbsenceRequestController::class, 'document'])
+        ->middleware('role:direction,parent,student')
+        ->name('absence-requests.document');
 
     Route::middleware('role:admin,direction,teacher')->group(function () {
         Route::get('/attendance-sessions', [AttendanceController::class, 'index']);

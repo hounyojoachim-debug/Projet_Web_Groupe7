@@ -1,0 +1,21 @@
+.demandes-page > .platform-card { margin-bottom: 20px; }
+.demandes-create .platform-form { margin-top: 18px; }
+.demandes-review-card, .demandes-history { margin-top: 22px; }
+.demandes-history-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 16px; }
+.demandes-history-heading h2 { margin: 0; color: #1a2b4e; font-size: 1.12rem; }
+.demandes-history-heading span { color: #818da2; font-size: 0.8rem; }
+.demandes-review-card > h2 { margin-bottom: 17px; }
+.demandes-review-card .platform-filter-row { margin-bottom: 17px; }
+.demandes-list { display: grid; gap: 11px; }
+.demande-item { padding: 18px; border: 1px solid #e5eaf1; border-radius: 12px; background: #fcfdff; }
+.demande-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.demande-type { color: #e78017; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.demande-top h3 { margin: 5px 0 3px; color: #253655; font-size: 0.96rem; }
+.demande-top small { color: #8792a6; font-size: 0.76rem; }
+.demande-item > p { margin: 13px 0; color: #4b5a73; font-size: 0.87rem; line-height: 1.6; white-space: pre-wrap; }
+.demande-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; color: #8591a5; font-size: 0.78rem; }
+.demande-meta a { display: inline-flex; align-items: center; gap: 5px; color: #087fc5; font-weight: 700; text-decoration: none; }
+.demande-review { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 15px; padding-top: 14px; border-top: 1px solid #e9edf3; }
+.demande-review input { min-width: 180px; min-height: 36px; flex: 1; padding: 0 10px; border: 1px solid #dce3ed; border-radius: 8px; font: inherit; font-size: 0.8rem; }
+.demande-review-comment { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #f0f5fb; color: #53647d; font-size: 0.8rem; line-height: 1.5; }
+@media (max-width: 560px) { .demande-item { padding: 14px; } .demande-review { align-items: stretch; } .demande-review input { flex-basis: 100%; } }

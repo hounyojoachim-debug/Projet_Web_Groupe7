@@ -1,0 +1,44 @@
+.notifications-page { max-width: 1228px; }
+.notification-inbox { padding: 0; overflow: hidden; }
+.notification-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 23px; border-bottom: 1px solid #e9edf3; }
+.notification-summary { display: flex; align-items: center; gap: 12px; }
+.notification-bell { display: grid; width: 43px; height: 43px; place-items: center; border-radius: 13px; background: #eaf5fd; color: #078fe3; font-size: 1.15rem; }
+.notification-summary div { display: grid; gap: 4px; }
+.notification-summary strong { color: #1d2e4f; font-size: .91rem; }
+.notification-summary small { color: #8792a5; font-size: .77rem; }
+.notification-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.notification-actions .platform-button { white-space: nowrap; }
+.notification-filter-row { display: flex; gap: 7px; padding: 13px 23px 0; border-bottom: 1px solid #e9edf3; }
+.notification-filter-row button { display: inline-flex; align-items: center; gap: 7px; padding: 9px 11px 11px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #69768d; cursor: pointer; font: inherit; font-size: .82rem; font-weight: 700; }
+.notification-filter-row button.active { border-bottom-color: #078fe3; color: #087fc5; }
+.notification-filter-row button span { min-width: 20px; padding: 2px 6px; border-radius: 99px; background: #e8f4fc; color: #087fc5; font-size: .7rem; text-align: center; }
+.notification-list { display: grid; }
+.notification-item { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: start; gap: 14px; padding: 19px 23px; border-bottom: 1px solid #edf0f5; }
+.notification-item:last-child { border-bottom: 0; }
+.notification-item.is-unread { background: #f8fbff; }
+.notification-item-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 12px; background: #eaf5fd; color: #078fe3; }
+.notification-item-content { min-width: 0; }
+.notification-item-heading { display: flex; align-items: center; gap: 9px; }
+.notification-item-heading h2 { margin: 1px 0 0; color: #203351; font-size: .93rem; line-height: 1.45; }
+.notification-item-content p { margin: 6px 0 0; color: #64728a; font-size: .85rem; line-height: 1.6; }
+.notification-item-content time { display: block; margin-top: 9px; color: #929caf; font-size: .74rem; }
+.notification-context { display: block; margin-top: 7px; color: #72809a; font-size: .76rem; }
+.notification-unread-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #078fe3; }
+.notification-alert { display: inline-flex; margin-top: 8px; padding: 4px 8px; border-radius: 99px; background: #fff1df; color: #9b5a00; font-size: .72rem; font-weight: 750; }
+.notification-item-actions { display: flex; gap: 4px; }
+.notification-item-actions button, .notification-pagination button { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #e3e9f1; border-radius: 9px; background: #fff; color: #63718a; cursor: pointer; }
+.notification-item-actions button:hover:not(:disabled), .notification-pagination button:hover:not(:disabled) { border-color: #9acbea; background: #f3f9fd; color: #087fc5; }
+.notification-item-actions button:disabled, .notification-pagination button:disabled { cursor: not-allowed; opacity: .45; }
+.notification-pagination { display: flex; align-items: center; justify-content: space-between; padding: 15px 23px; border-top: 1px solid #edf0f5; color: #77839a; font-size: .8rem; }
+.notification-pagination div { display: flex; gap: 7px; }
+@media (max-width: 650px) {
+  .notification-toolbar { align-items: flex-start; flex-direction: column; padding: 18px; }
+  .notification-actions { width: 100%; }
+  .notification-actions .platform-button { flex: 1 1 auto; }
+  .notification-filter-row { padding-right: 18px; padding-left: 18px; }
+  .notification-item { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 16px 18px; }
+  .notification-item-icon { width: 34px; height: 34px; }
+  .notification-item-actions { grid-column: 2; justify-content: flex-end; margin-top: -1px; }
+  .notification-pagination { padding-right: 18px; padding-left: 18px; }
+}
+@media (max-width: 380px) { .notification-actions .platform-button { font-size: .72rem; } }

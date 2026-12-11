@@ -20,7 +20,7 @@ class UpdateStudentRequest extends FormRequest
         $studentId = $student?->id ?? $student;
 
         return [
-            'user_id' => ['nullable', 'integer', 'exists:users,id', Rule::unique('students', 'user_id')->ignore($studentId)],
+            'user_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'student'), Rule::unique('students', 'user_id')->ignore($studentId)],
             'school_class_id' => ['sometimes', 'required', 'integer', 'exists:school_classes,id'],
             'student_number' => ['sometimes', 'required', 'string', 'max:100', Rule::unique('students', 'student_number')->ignore($studentId)],
             'first_name' => ['sometimes', 'required', 'string', 'max:255'],

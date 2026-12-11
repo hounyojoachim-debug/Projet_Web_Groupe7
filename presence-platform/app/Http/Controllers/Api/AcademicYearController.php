@@ -72,6 +72,14 @@ class AcademicYearController extends Controller
     public function update(UpdateAcademicYearRequest $request, AcademicYear $academicYear): JsonResponse
     {
         $data = $request->validated();
+        $dates = array_merge([
+            'starts_on' => $academicYear->starts_on->toDateString(),
+            'ends_on' => $academicYear->ends_on->toDateString(),
+        ], $data);
+
+        if ($dates['ends_on'] <= $dates['starts_on']) {
+            return $this->errorResponse('La date de fin doit être postérieure à la date de début.', 422);
+        }
 
         DB::transaction(function () use ($academicYear, $data) {
             if (!empty($data['is_current'])) {

@@ -35,7 +35,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Compte créé.',
-            'data' => ['token' => $token, 'user' => $user->only(['id', 'name', 'email', 'role', 'phone'])],
+            'data' => ['token' => $token, 'user' => $this->userPayload($user)],
         ], 201);
     }
 
@@ -57,7 +57,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Connexion réussie.',
-            'data' => ['token' => $token, 'user' => $user->only(['id', 'name', 'email', 'role', 'phone'])],
+            'data' => ['token' => $token, 'user' => $this->userPayload($user)],
         ]);
     }
 
@@ -75,7 +75,7 @@ class AuthController extends Controller
     {
         return response()->json([
             'message' => 'Utilisateur connecté.',
-            'data' => $request->user()->only(['id', 'name', 'email', 'role', 'phone']),
+            'data' => $this->userPayload($request->user()),
         ]);
     }
 
@@ -108,7 +108,7 @@ class AuthController extends Controller
             $user->tokens()->when($currentToken && method_exists($currentToken, 'getKey'), fn ($query) => $query->whereKeyNot($currentToken->getKey()))->delete();
         }
 
-        return response()->json(['message' => 'Profil mis à jour.', 'data' => $user->only(['id', 'name', 'email', 'role', 'phone'])]);
+        return response()->json(['message' => 'Profil mis à jour.', 'data' => $this->userPayload($user)]);
     }
 
     public function forgotPassword(Request $request): JsonResponse
@@ -138,5 +138,39 @@ class AuthController extends Controller
         }
 
         return response()->json(['message' => 'Mot de passe réinitialisé. Vous pouvez vous connecter.', 'data' => null]);
+    }
+
+    private function userPayload(User $user): array
+    {
+        $user->loadMissing(['studentProfile.schoolClass', 'children.schoolClass']);
+        $profile = $user->studentProfile;
+
+        return array_merge($user->only(['id', 'name', 'email', 'role', 'phone']), [
+            'student_profile' => $profile ? [
+                'id' => $profile->id,
+                'school_class_id' => $profile->school_class_id,
+                'student_number' => $profile->student_number,
+                'first_name' => $profile->first_name,
+                'last_name' => $profile->last_name,
+                'is_active' => $profile->is_active,
+                'school_class' => $profile->schoolClass ? [
+                    'id' => $profile->schoolClass->id,
+                    'name' => $profile->schoolClass->name,
+                    'grade' => $profile->schoolClass->grade,
+                ] : null,
+            ] : null,
+            'children' => $user->role === 'parent' ? $user->children->map(fn ($child) => [
+                'id' => $child->id,
+                'school_class_id' => $child->school_class_id,
+                'student_number' => $child->student_number,
+                'first_name' => $child->first_name,
+                'last_name' => $child->last_name,
+                'school_class' => $child->schoolClass ? [
+                    'id' => $child->schoolClass->id,
+                    'name' => $child->schoolClass->name,
+                    'grade' => $child->schoolClass->grade,
+                ] : null,
+            ])->values()->all() : [],
+        ]);
     }
 }

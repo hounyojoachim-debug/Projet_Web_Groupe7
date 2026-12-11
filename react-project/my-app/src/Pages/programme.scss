@@ -1,0 +1,12 @@
+.programme-page .platform-filter-row { align-items: center; color: #4c5d77; font-size: 0.86rem; font-weight: 700; }
+.programme-page .platform-filter-row select { min-width: 190px; }
+.programme-list { display: grid; gap: 12px; }
+.programme-item { display: grid; grid-template-columns: 145px minmax(180px, 1fr) 155px 150px; align-items: center; gap: 18px; padding: 19px 22px; border: 1px solid #e3e9f1; border-left: 4px solid #078fe3; border-radius: 13px; background: #fff; box-shadow: 0 8px 24px rgba(30, 53, 92, 0.045); }
+.programme-day, .programme-detail { display: flex; align-items: center; gap: 9px; color: #566680; font-size: 0.85rem; }
+.programme-day { color: #087fc5; }
+.programme-day svg { font-size: 1.05rem; }
+.programme-main h2 { margin: 0; color: #1d2e4f; font-size: 1rem; }
+.programme-main p { margin: 5px 0 0; color: #8490a4; font-size: 0.78rem; }
+.programme-detail svg { flex: 0 0 auto; color: #8b97aa; }
+@media (max-width: 850px) { .programme-item { grid-template-columns: 1fr 1fr; } .programme-main { grid-column: 2; grid-row: 1 / span 2; } }
+@media (max-width: 560px) { .programme-item { grid-template-columns: 1fr; gap: 10px; } .programme-main { grid-column: auto; grid-row: auto; } }

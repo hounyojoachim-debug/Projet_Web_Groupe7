@@ -64,6 +64,39 @@ class ApiRoleAuthorizationTest extends TestCase
         $this->getJson('/api/classes/'.$otherSchedule->school_class_id.'/schedule')->assertForbidden();
     }
 
+    public function test_teacher_catalogs_and_student_details_are_limited_to_assigned_classes(): void
+    {
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $otherTeacher = User::factory()->create(['role' => 'teacher']);
+        [$ownSchedule, $otherSchedule] = $this->createSchedules($teacher, $otherTeacher);
+
+        $ownUser = User::factory()->create(['role' => 'student']);
+        $otherUser = User::factory()->create(['role' => 'student']);
+        $ownStudent = Student::create([
+            'user_id' => $ownUser->id,
+            'school_class_id' => $ownSchedule->school_class_id,
+            'student_number' => 'OWN-001',
+            'first_name' => 'Awa',
+            'last_name' => 'Teacher',
+        ]);
+        $otherStudent = Student::create([
+            'user_id' => $otherUser->id,
+            'school_class_id' => $otherSchedule->school_class_id,
+            'student_number' => 'OTHER-001',
+            'first_name' => 'Moussa',
+            'last_name' => 'Teacher',
+        ]);
+
+        Sanctum::actingAs($teacher);
+        $this->getJson('/api/schedules')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/students')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/students/'.$ownStudent->id)->assertOk();
+        $this->getJson('/api/students/'.$otherStudent->id)->assertForbidden();
+        $this->getJson('/api/classes')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/classes/'.$ownSchedule->school_class_id.'/students')->assertOk();
+        $this->getJson('/api/classes/'.$otherSchedule->school_class_id.'/students')->assertForbidden();
+    }
+
     private function createSchedules(User $teacher, User $otherTeacher): array
     {
         $year = AcademicYear::create([

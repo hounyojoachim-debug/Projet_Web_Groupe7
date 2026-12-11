@@ -18,7 +18,7 @@ class StoreParentStudentRequest extends FormRequest
             'parent_id' => [
                 'required',
                 'integer',
-                'exists:users,id',
+                Rule::exists('users', 'id')->where('role', 'parent'),
                 Rule::unique('parent_students', 'parent_id')->where('student_id', $this->input('student_id')),
             ],
             'student_id' => ['required', 'integer', 'exists:students,id'],

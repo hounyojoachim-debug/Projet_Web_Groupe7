@@ -1,0 +1,6 @@
+.consultation-card { max-width: 720px; margin: 0 auto; }
+.consultation-card h2 { margin: 0 0 6px; color: #1d2e4f; font-size: 1.25rem; }
+.consultation-card > p { margin: 0 0 20px; color: #758198; font-size: 0.88rem; line-height: 1.6; }
+.consultation-icon { display: grid; width: 47px; height: 47px; place-items: center; margin-bottom: 18px; border-radius: 13px; background: #eaf5fd; color: #078fe3; font-size: 1.3rem; }
+.consultation-card .platform-form { margin-top: 22px; }
+@media (max-width: 560px) { .consultation-card .platform-form { grid-template-columns: 1fr; } }

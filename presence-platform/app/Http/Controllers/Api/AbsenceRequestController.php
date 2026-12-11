@@ -12,6 +12,8 @@ use App\Models\Attendance;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AbsenceRequestController extends Controller
 {
@@ -19,18 +21,33 @@ class AbsenceRequestController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $filters = $request->validate([
+            'status' => ['sometimes', 'in:pending,approved,rejected'],
+            'type' => ['sometimes', 'in:permission,justification,dispute'],
+            'student_id' => ['sometimes', 'integer', 'exists:students,id'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
         $requests = $this->visibleRequests($request->user())
             ->with(['student', 'requester', 'reviewer'])
-            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
-            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
-            ->when($request->filled('student_id'), fn ($q) => $q->where('student_id', $request->integer('student_id')))
+            ->when(isset($filters['status']), fn ($q) => $q->where('status', $filters['status']))
+            ->when(isset($filters['type']), fn ($q) => $q->where('type', $filters['type']))
+            ->when(isset($filters['student_id']), fn ($q) => $q->where('student_id', $filters['student_id']))
             ->latest()
-            ->get();
+            ->paginate($filters['per_page'] ?? 25);
 
-        return $this->successResponse(
-            AbsenceRequestResource::collection($requests),
-            'Liste des demandes récupérée.'
-        );
+        return response()->json([
+            'message' => 'Liste des demandes récupérée.',
+            'data' => $requests->getCollection()
+                ->map(fn (AbsenceRequest $item) => (new AbsenceRequestResource($item))->resolve($request))
+                ->values(),
+            'meta' => [
+                'current_page' => $requests->currentPage(),
+                'last_page' => $requests->lastPage(),
+                'per_page' => $requests->perPage(),
+                'total' => $requests->total(),
+            ],
+        ]);
     }
 
     public function store(StoreAbsenceRequest $request): JsonResponse
@@ -46,7 +63,7 @@ class AbsenceRequestController extends Controller
         }
 
         if ($request->hasFile('document')) {
-            $data['document_path'] = $request->file('document')->store('justificatifs', 'public');
+            $data['document_path'] = $request->file('document')->store('justificatifs', 'local');
         }
 
         $data['status'] = 'pending';
@@ -69,6 +86,17 @@ class AbsenceRequestController extends Controller
         return $this->successResponse(
             new AbsenceRequestResource($absenceRequest),
             'Demande récupérée.'
+        );
+    }
+
+    public function document(Request $request, AbsenceRequest $absenceRequest): StreamedResponse
+    {
+        abort_unless($this->visibleRequests($request->user())->whereKey($absenceRequest->id)->exists(), 404);
+        abort_unless($absenceRequest->document_path && Storage::disk('local')->exists($absenceRequest->document_path), 404);
+
+        return Storage::disk('local')->download(
+            $absenceRequest->document_path,
+            basename($absenceRequest->document_path)
         );
     }
 

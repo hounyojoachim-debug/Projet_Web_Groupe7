@@ -174,6 +174,21 @@
   }
 }
 
+.connexion-staff-note {
+  margin: 12px 0 0;
+  padding: 11px 14px;
+  border: 1px solid #d5e6f7;
+  border-left: 3px solid #078fe3;
+  border-radius: 9px;
+  background: #f4f9fe;
+  color: #293a5c;
+  font-size: 0.82rem;
+  line-height: 1.55;
+
+  strong { color: #15264a; }
+  button { border: 0; padding: 0; background: transparent; color: #087fc5; cursor: pointer; font: inherit; font-weight: 750; text-decoration: underline; }
+}
+
 .connexion-footer {
   margin: 22px 0 0;
   color: #8994a8;

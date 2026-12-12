@@ -32,7 +32,7 @@ php artisan key:generate
 Configurer ensuite `.env` avec le nom de base de données, l’utilisateur et le mot de passe. Exemple MySQL :
 
 ```dotenv
-APP_NAME="Plateforme scolaire"
+APP_NAME=Gestion_de_presence
 APP_ENV=local
 APP_DEBUG=true
 APP_URL=http://127.0.0.1:8000
@@ -58,7 +58,8 @@ Les variables `SEED_ADMIN_*` doivent être renseignées avant d’exécuter le s
 Créer la base de données, puis lancer les migrations et l’API :
 
 ```bash
-php artisan migrate
+php artisan migrate --seed
+php artisan storage:link
 php artisan serve
 ```
 
@@ -117,6 +118,10 @@ Toutes les routes sont préfixées par `/api`.
 |`GET`|`/absence-requests/{id}/document`|Téléchargement authentifié d’un justificatif autorisé|
 |`POST`|`/attendance-sessions`|Ouvrir une séance de présence|
 |`POST`|`/attendance-sessions/{id}/mark`|Marquer `present`, `absent`, `late` ou `excused`|
+|`POST`|`/attendance/scan`|Pointage par scan QR d’un élève connecté|
+|`GET`|`/notifications`|Boîte de notifications de l’utilisateur connecté|
+|`GET`|`/reports/attendance`|Export PDF des présences d’une classe sur une période|
+|`GET/POST/DELETE`|`/admin/users`|Gestion des comptes par l’admin ou la direction|
 
 Pour marquer comme justifiée une absence d’une séance déjà clôturée, l’API exige une demande acceptée de type permission ou justification correspondant à l’élève et à la séance (identifiant de présence ou intervalle de dates). Le pointage d’un élève reste limité à la classe de la séance et l’enseignant doit être assigné au cours.
 

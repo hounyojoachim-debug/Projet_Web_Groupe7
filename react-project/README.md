@@ -1,10 +1,10 @@
 # School Presence — Frontend
 
-Application web de gestion de presence, développée avec React et Vite. Elle communique avec l’API Laravel du projet `presence-platform`.
+Application web de gestion des présences scolaires, développée avec React et Vite. Elle communique avec l’API Laravel du projet `presence-platform`.
 
 ## Prérequis
 
-- Node.js et npm
+- Node.js et npm installés
 - Le backend Laravel démarré et accessible depuis le navigateur
 
 ## Installation et démarrage
@@ -16,55 +16,60 @@ npm install
 npm run dev
 ```
 
-Vite affiche l’adresse locale dans le terminal (par défaut `http://localhost:5173`).
+Vite affiche l’adresse locale dans le terminal. Par défaut, elle est `http://localhost:5173`.
 
 ## Configuration de l’API
 
-Le frontend utilise par défaut `http://127.0.0.1:8000/api`. Pour définir une autre adresse, créez `my-app/.env.local` :
+Par défaut, le frontend utilise l’API à l’adresse `http://127.0.0.1:8000/api`. Pour indiquer une autre adresse, créez le fichier `my-app/.env.local` :
 
 ```env
 VITE_API_URL=http://127.0.0.1:8000/api
 ```
 
-Redémarrez Vite après avoir modifié cette variable. Le backend doit autoriser les requêtes du domaine utilisé par Vite (CORS).
+Redémarrez Vite après toute modification de cette variable. Le backend doit autoriser les requêtes provenant de l’adresse de Vite (configuration CORS).
 
-## Scripts disponibles
+## Commandes disponibles
 
-- `npm run dev` : serveur de développement avec rechargement à chaud
-- `npm run build` : génération de la version de production dans `my-app/dist`
-- `npm run preview` : prévisualisation de la version construite
-- `npm run lint` : vérification statique avec Oxlint
+- `npm run dev` : démarrer le serveur de développement avec rechargement à chaud
+- `npm run build` : créer la version de production dans `my-app/dist`
+- `npm run preview` : prévisualiser la version construite
+- `npm run lint` : analyser le code avec Oxlint
 
 ## Fonctionnalités
 
-- Inscription et connexion des élèves et parents, récupération et réinitialisation du mot de passe
+- Inscription et connexion des élèves et des parents
+- Réinitialisation du mot de passe
 - Accueil et navigation adaptés au rôle connecté
-- Consultation des programmes et filtrage par classe ou par enfant
-- Ouverture de séances de présence, génération du QR code et affichage de son UUID
-- Saisie manuelle des présences et scan QR par un élève connecté
+- Consultation des emplois du temps, avec filtres par classe ou par enfant
+- Ouverture des séances de présence par les enseignants et la direction
+- Génération et affichage du QR code et de son UUID
+- Pointage des élèves par scan QR ou saisie manuelle de l’UUID
+- Saisie et consultation des listes de présence
 - Dépôt, consultation et traitement des demandes d’absence
-- Mise à jour des présences en « Justifié » pour les demandes approuvées correspondantes
-- Notifications avec filtres, pagination, compteur, alertes dans l’application et signal sonore
+- Marquage « Justifié » lorsque la demande approuvée correspond à l’absence
+- Notifications avec filtres, pagination, compteur et alertes dans l’application
 - Administration des années scolaires, classes, matières, élèves, emplois du temps, comptes et liens parent-élève
-- Consultation des rapports et gestion du profil
+- Téléchargement des rapports de présence
+- Gestion du profil et changement de mot de passe
 
-## Structure du frontend
+## Organisation des fichiers
 
 ```text
 my-app/
-├── public/           # Icônes et ressources statiques
+├── public/           # Icônes et fichiers statiques
 ├── src/
-│   ├── components/   # Accueil, navigation, composants d’interface
-│   ├── Pages/        # Écrans de l’application
-│   ├── lib/          # Accès API et session locale
+│   ├── components/   # Accueil, navigation et composants partagés
+│   ├── Pages/        # Pages de l’application
+│   ├── lib/          # Appels API et gestion de la session
 │   ├── App.jsx       # Routes et mise en page
 │   └── main.jsx      # Point d’entrée React
 ├── package.json
 └── vite.config.js
 ```
 
-## Notes
+## Notes d’utilisation
 
-- Les appels authentifiés transmettent le jeton sous la forme `Authorization: Bearer <token>`.
-- L’API des notifications est interrogée périodiquement pour afficher les nouvelles entrées sans recharger la page. Le navigateur peut limiter la lecture du son tant que l’utilisateur n’a pas interagi avec la page.
-- L’accès caméra demande une origine sécurisée (`HTTPS` ou `localhost`) et l’autorisation du navigateur. La lecture automatique du QR dépend de la prise en charge de `BarcodeDetector` ; la saisie de l’UUID reste disponible en secours.
+- Les requêtes authentifiées envoient le jeton dans l’en-tête `Authorization: Bearer <token>`.
+- Les notifications sont vérifiées périodiquement afin d’afficher les nouvelles entrées sans recharger la page. Selon les réglages du navigateur, le son peut nécessiter une première interaction avec la page.
+- L’accès à la caméra nécessite une origine sécurisée (`HTTPS` ou `localhost`) et l’autorisation du navigateur.
+- La lecture automatique du QR code dépend de la prise en charge de `BarcodeDetector` par le navigateur. Si elle n’est pas disponible, l’élève peut saisir l’UUID affiché par l’enseignant.

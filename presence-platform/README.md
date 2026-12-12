@@ -1,6 +1,6 @@
-# Plateforme de gestion des établissements scolaires
+# Plateforme de gestion de presence des établissements scolaires
 
-API REST Laravel pour la gestion des établissements primaires et secondaires, d’enseignement général et technique. La plateforme couvre les comptes et rôles, les classes et programmes de cours, le suivi des présences, les demandes d’absence et les notifications.
+API REST Laravel pour la gestion de presence des établissements primaires et secondaires. La plateforme couvre les comptes et rôles, les classes et programmes de cours, le suivi des présences, les demandes d’absence et les notifications.
 
 ## Fonctionnalités
 
@@ -45,14 +45,17 @@ DB_DATABASE=presence_platform
 DB_USERNAME=root
 DB_PASSWORD=
 
-SEED_ADMIN_EMAIL=adminschool@school-presence.local
-SEED_ADMIN_NAME=Administrateur
-SEED_ADMIN_PASSWORD=votre-mot-de-passe
-
 FILESYSTEM_DISK=local
+
+# À renseigner avant de créer le premier compte administrateur
+SEED_ADMIN_EMAIL=
+SEED_ADMIN_NAME=
+SEED_ADMIN_PASSWORD=
 ```
 
-Créer la base de données, puis lancer les migrations, le seed administrateur et l’API :
+Les variables `SEED_ADMIN_*` doivent être renseignées avant d’exécuter le seeder. Ne laisse pas l’adresse et le nom vides : choisis également un mot de passe temporaire fort.
+
+Créer la base de données, puis lancer les migrations et l’API :
 
 ```bash
 php artisan migrate --seed
@@ -60,24 +63,29 @@ php artisan storage:link
 php artisan serve
 ```
 
-*(Si `SEED_ADMIN_PASSWORD` est laissé vide dans `.env`, un mot de passe temporaire aléatoire est généré automatiquement et affiché une fois dans le terminal lors du seed.)*
-
 L’API est alors disponible sous `http://127.0.0.1:8000/api`. Le projet ne doit pas versionner `.env`, les secrets SMTP, les tokens ou les fichiers téléversés.
 
-## Déploiement
+### Création du premier compte administrateur
 
-1. Installer PHP, Composer et les extensions Laravel sur le serveur, puis récupérer le code et exécuter `composer install --no-dev --optimize-autoloader`.
-2. Créer `.env` sur le serveur avec `APP_ENV=production`, `APP_DEBUG=false`, une `APP_KEY` unique, `APP_URL`, `APP_FRONTEND_URL` et les paramètres de la base de données.
-3. Vérifier que le serveur web pointe uniquement vers le dossier `public/` et que `storage/` ainsi que `bootstrap/cache/` sont accessibles en écriture par l’utilisateur du serveur.
-4. Exécuter les migrations de production avec `php artisan migrate --force`.
-5. Préparer les caches avec `php artisan optimize` et redémarrer PHP-FPM / le serveur web après la mise en ligne.
-6. Sauvegarder régulièrement la base de données et `storage/app/private`, qui contient les justificatifs d’absence.
+Renseigne les variables `SEED_ADMIN_*` dans `.env` avec les informations souhaitées pour le premier compte :
 
-Ne jamais rendre `storage/app/private` publiquement accessible. Les justificatifs sont téléchargés via l’endpoint authentifié et soumis aux contrôles d’accès de l’API.
+```dotenv
+SEED_ADMIN_EMAIL=admin@exemple.com
+SEED_ADMIN_NAME=Administrateur
+SEED_ADMIN_PASSWORD=CHOISIR_UN_MOT_DE_PASSE_TEMPORAIRE_FORT
+```
+
+Après avoir exécuté les migrations, lancer le seeder :
+
+```bash
+php artisan db:seed
+```
+
+Le compte est créé avec l’adresse, le nom et le mot de passe que vous avez configurés. Le seeder doit être exécuté une seule fois pour initialiser l’administrateur. Retirer ensuite `SEED_ADMIN_PASSWORD` des variables d’environnement ; si le seeder est relancé, il peut réinitialiser le mot de passe du compte.
 
 ### Configuration email
 
-Les notifications fonctionnelles (absence, création de profil, liaison parent-élève, etc.) sont enregistrées dans la boîte de notifications interne. Le serveur SMTP est nécessaire surtout pour les liens de réinitialisation du mot de passe. Configurer les paramètres `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION` et `MAIL_FROM_ADDRESS` dans l’environnement du serveur.
+Les notifications fonctionnelles (absence, création de profil, liaison parent-élève, etc.) sont enregistrées dans la boîte de notifications interne. Un serveur SMTP est nécessaire pour envoyer les liens de réinitialisation du mot de passe. Configure les paramètres `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION` et `MAIL_FROM_ADDRESS` dans les variables d’environnement de l’hébergeur. Ne mets jamais les identifiants SMTP dans Git.
 
 ## Règles d’accès principales
 
@@ -91,7 +99,7 @@ Accept: application/json
 - **Admin** : administration des comptes d’établissement et accès aux fonctions d’administration autorisées.
 - **Direction** : gestion des données scolaires, des comptes enseignants/direction selon les règles du contrôleur, revue des demandes d’absence, gestion des séances et rapports.
 - **Enseignant** : consultation de ses classes et emplois du temps, ouverture/pointage/clôture des séances de ses cours, consultation des permissions acceptées concernant ses classes.
-- **Élève** : consultation de sa classe et de son programme, scan QR pour son propre compte et demandes d’absence le concernant.
+- **Élève** : consultation de sa classe et de son programme, lecture du code QR avec son propre compte et demandes d’absence le concernant.
 - **Parent** : consultation du programme des classes de ses enfants, demandes d’absence pour ses enfants, lecture de ses demandes et téléchargement autorisé de leurs justificatifs.
 
 Les rôles transmis par le client ne donnent pas de privilèges élevés : l’inscription publique ne crée que des comptes élève ou parent. La création des comptes administratifs et enseignants est restreinte aux rôles autorisés côté API. Un enseignant ne peut consulter que les créneaux et demandes relatifs aux classes où il enseigne. Parents et élèves sont limités aux enfants ou au profil qui leur sont liés.

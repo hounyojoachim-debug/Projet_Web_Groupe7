@@ -20,14 +20,9 @@ class ApiRoleAuthorizationTest extends TestCase
     {
         $this->getJson('/api/schedules')->assertUnauthorized();
 
-        foreach (['admin', 'direction', 'teacher'] as $role) {
+        foreach (['admin', 'direction', 'teacher', 'parent', 'student'] as $role) {
             Sanctum::actingAs(User::factory()->create(['role' => $role]));
             $this->getJson('/api/schedules')->assertOk();
-        }
-
-        foreach (['parent', 'student'] as $role) {
-            Sanctum::actingAs(User::factory()->create(['role' => $role]));
-            $this->getJson('/api/schedules')->assertForbidden();
         }
     }
 

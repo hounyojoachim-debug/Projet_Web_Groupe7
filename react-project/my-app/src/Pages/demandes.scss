@@ -14,7 +14,7 @@
 .demande-top small { color: #8792a6; font-size: 0.76rem; }
 .demande-item > p { margin: 13px 0; color: #4b5a73; font-size: 0.87rem; line-height: 1.6; white-space: pre-wrap; }
 .demande-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; color: #8591a5; font-size: 0.78rem; }
-.demande-meta a { display: inline-flex; align-items: center; gap: 5px; color: #087fc5; font-weight: 700; text-decoration: none; }
+.demande-meta a, .demande-meta button { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 0; background: none; color: #087fc5; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
 .demande-review { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 15px; padding-top: 14px; border-top: 1px solid #e9edf3; }
 .demande-review input { min-width: 180px; min-height: 36px; flex: 1; padding: 0 10px; border: 1px solid #dce3ed; border-radius: 8px; font: inherit; font-size: 0.8rem; }
 .demande-review-comment { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #f0f5fb; color: #53647d; font-size: 0.8rem; line-height: 1.5; }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiCheck, FiExternalLink, FiX } from "react-icons/fi";
-import { API_BASE_URL, apiRequest, getStoredSession, responseMessage, unwrapCollection } from "../lib/api";
+import { apiRequest, getStoredSession, responseMessage, unwrapCollection } from "../lib/api";
 import { EmptyState, Loading, Notice, PageHeader, StatusBadge } from "../components/PlatformUi";
 import "./demandes.scss";
 
@@ -81,6 +81,29 @@ function Demandes() {
     }
   }
 
+  async function openDocument(request) {
+    setError("");
+    try {
+      const response = await apiRequest(`/absence-requests/${request.id}/document`, { token });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.message || "Impossible d’ouvrir le justificatif.");
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const opened = window.open(objectUrl, "_blank", "noopener");
+      if (!opened) {
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = `justificatif-${request.id}`;
+        link.click();
+      }
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
   async function reviewRequest(request, status) {
     setBusy(true);
     setError("");
@@ -137,7 +160,7 @@ function Demandes() {
           {!visibleRequests.length ? <EmptyState title="Aucune demande">Les nouvelles demandes apparaîtront dans cette liste.</EmptyState> : <div className="demandes-list">{visibleRequests.map((request) => <article className="demande-item" key={request.id}>
             <div className="demande-top"><div><span className="demande-type">{REQUEST_TYPES.find(([value]) => value === request.type)?.[1] || request.type}</span><h3>{request.student?.first_name} {request.student?.last_name}</h3><small>Soumise par {request.requester?.name || "—"} · {request.created_at?.slice(0, 10)}</small></div><StatusBadge status={request.status} /></div>
             <p>{request.reason}</p>
-            <div className="demande-meta"><span>{request.start_date || "Date non précisée"}{request.end_date && request.end_date !== request.start_date ? ` au ${request.end_date}` : ""}</span>{request.document_url && <a href={request.document_url.startsWith("http") ? request.document_url : `${API_BASE_URL.replace(/\/api$/, "")}${request.document_url}`} target="_blank" rel="noreferrer">Voir le justificatif <FiExternalLink /></a>}</div>
+            <div className="demande-meta"><span>{request.start_date || "Date non précisée"}{request.end_date && request.end_date !== request.start_date ? ` au ${request.end_date}` : ""}</span>{request.document_url && <button type="button" onClick={() => openDocument(request)}>Voir le justificatif <FiExternalLink /></button>}</div>
             {request.status === "pending" && <div className="demande-review"><input aria-label="Commentaire de décision" value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} placeholder="Commentaire facultatif" /><button className="platform-button platform-button--small" disabled={busy} onClick={() => reviewRequest(request, "approved")}><FiCheck />Accepter</button><button className="platform-button platform-button--danger platform-button--small" disabled={busy} onClick={() => reviewRequest(request, "rejected")}><FiX />Refuser</button></div>}
             {request.review_comment && <div className="demande-review-comment">Décision : {request.review_comment}</div>}
           </article>)}</div>}
@@ -148,7 +171,7 @@ function Demandes() {
           {!requests.length ? <EmptyState title="Pas encore de demande">Les demandes que vous envoyez seront suivies ici.</EmptyState> : <div className="demandes-list">{requests.map((request) => <article className="demande-item" key={request.id}>
             <div className="demande-top"><div><span className="demande-type">{REQUEST_TYPES.find(([value]) => value === request.type)?.[1] || request.type}</span><h3>{request.student?.first_name} {request.student?.last_name}</h3><small>{request.created_at?.slice(0, 10)}</small></div><StatusBadge status={request.status} /></div>
             <p>{request.reason}</p>
-            <div className="demande-meta"><span>{request.start_date || "Date non précisée"}{request.end_date && request.end_date !== request.start_date ? ` au ${request.end_date}` : ""}</span>{request.document_url && <a href={request.document_url.startsWith("http") ? request.document_url : `${API_BASE_URL.replace(/\/api$/, "")}${request.document_url}`} target="_blank" rel="noreferrer">Voir le justificatif <FiExternalLink /></a>}</div>
+            <div className="demande-meta"><span>{request.start_date || "Date non précisée"}{request.end_date && request.end_date !== request.start_date ? ` au ${request.end_date}` : ""}</span>{request.document_url && <button type="button" onClick={() => openDocument(request)}>Voir le justificatif <FiExternalLink /></button>}</div>
             {request.review_comment && <div className="demande-review-comment">Réponse de l’établissement : {request.review_comment}</div>}
           </article>)}</div>}
         </section>}

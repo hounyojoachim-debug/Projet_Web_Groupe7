@@ -32,7 +32,7 @@ php artisan key:generate
 Configurer ensuite `.env` avec le nom de base de données, l’utilisateur et le mot de passe. Exemple MySQL :
 
 ```dotenv
-APP_NAME="Plateforme scolaire"
+APP_NAME=Gestion_de_presence
 APP_ENV=local
 APP_DEBUG=true
 APP_URL=http://127.0.0.1:8000
@@ -45,15 +45,22 @@ DB_DATABASE=presence_platform
 DB_USERNAME=root
 DB_PASSWORD=
 
+SEED_ADMIN_EMAIL=adminschool@school-presence.local
+SEED_ADMIN_NAME=Administrateur
+SEED_ADMIN_PASSWORD=votre-mot-de-passe
+
 FILESYSTEM_DISK=local
 ```
 
-Créer la base de données, puis lancer les migrations et l’API :
+Créer la base de données, puis lancer les migrations, le seed administrateur et l’API :
 
 ```bash
-php artisan migrate
+php artisan migrate --seed
+php artisan storage:link
 php artisan serve
 ```
+
+*(Si `SEED_ADMIN_PASSWORD` est laissé vide dans `.env`, un mot de passe temporaire aléatoire est généré automatiquement et affiché une fois dans le terminal lors du seed.)*
 
 L’API est alors disponible sous `http://127.0.0.1:8000/api`. Le projet ne doit pas versionner `.env`, les secrets SMTP, les tokens ou les fichiers téléversés.
 
@@ -103,6 +110,10 @@ Toutes les routes sont préfixées par `/api`.
 |`GET`|`/absence-requests/{id}/document`|Téléchargement authentifié d’un justificatif autorisé|
 |`POST`|`/attendance-sessions`|Ouvrir une séance de présence|
 |`POST`|`/attendance-sessions/{id}/mark`|Marquer `present`, `absent`, `late` ou `excused`|
+|`POST`|`/attendance/scan`|Pointage par scan QR d’un élève connecté|
+|`GET`|`/notifications`|Boîte de notifications de l’utilisateur connecté|
+|`GET`|`/reports/attendance`|Export PDF des présences d’une classe sur une période|
+|`GET/POST/DELETE`|`/admin/users`|Gestion des comptes par l’admin ou la direction|
 
 Pour marquer comme justifiée une absence d’une séance déjà clôturée, l’API exige une demande acceptée de type permission ou justification correspondant à l’élève et à la séance (identifiant de présence ou intervalle de dates). Le pointage d’un élève reste limité à la classe de la séance et l’enseignant doit être assigné au cours.
 

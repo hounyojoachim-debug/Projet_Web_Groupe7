@@ -1,6 +1,8 @@
 # Projet_Web_Groupe7
 # School Presence — Plateforme de gestion de présence scolaire (Groupe 7)
 
+> **Application en ligne :** https://ephemeral-melba-a50ca4.netlify.app
+
 ## 1. But de l'application
 
 **School Presence** est une plateforme web complète destinée aux établissements scolaires (primaires et secondaires, enseignement général et technique). Elle permet de digitaliser et automatiser tout le suivi des présences :

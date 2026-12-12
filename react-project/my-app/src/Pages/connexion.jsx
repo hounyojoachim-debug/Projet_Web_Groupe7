@@ -112,11 +112,6 @@ function Connexion() {
             {busy ? "Patientez…" : mode === "register" ? "Créer mon compte" : mode === "forgot" ? "Envoyer le lien" : mode === "reset" ? "Modifier le mot de passe" : "Se connecter"}
           </button>
         </form>
-        {mode === "login" && (
-          <p className="connexion-staff-note">
-            <strong>Accès unique pour tous les rôles</strong> (élève, parent, enseignant, direction, administrateur). <strong>Pour les enseignants et les membres de l’administration :</strong> saisissez vos identifiants ci-dessus et appuyez simplement sur <strong>« Se connecter »</strong> (vos comptes sont créés par l’administrateur dans l’espace Administration).
-          </p>
-        )}
         <p className="connexion-footer">
           {mode === "login" ? <>Pas encore de compte ? <button type="button" onClick={() => { setMode("register"); setError(""); setMessage(""); }}>Créer un compte</button></> : <>Déjà inscrit ? <button type="button" onClick={() => { setMode("login"); setError(""); setMessage(""); }}>Se connecter</button></>}
           {mode === "register" && <small>Après inscription, l’établissement associera le profil scolaire de l’élève à son compte si nécessaire.</small>}

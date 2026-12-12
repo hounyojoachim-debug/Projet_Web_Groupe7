@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database without committing credentials to the repository.
+     * Seed the application's database.
      */
     public function run(): void
     {

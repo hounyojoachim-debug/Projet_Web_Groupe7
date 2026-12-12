@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Attendance;
 use App\Models\AttendanceSession;
+use App\Models\AbsenceRequest;
 use App\Models\Schedule;
 use App\Models\Student;
 use App\Models\User;
@@ -47,8 +48,6 @@ class AttendanceService
     public function mark(AttendanceSession $session, User $actor, int $studentId, string $status, ?string $comment = null): Attendance
     {
         $session->loadMissing('schedule');
-        $this->ensureOpen($session);
-
         if (! in_array($actor->role, ['direction', 'teacher'], true)) {
             throw new AccessDeniedHttpException('Seuls la direction et l’enseignant peuvent marquer les présences.');
         }
@@ -60,6 +59,37 @@ class AttendanceService
             ->first();
         if (! $student) {
             throw new NotFoundHttpException('Cet élève actif ne fait pas partie de la classe de cette séance.');
+        }
+
+        if ($session->status !== 'open') {
+            $attendance = Attendance::where('attendance_session_id', $session->id)
+                ->where('student_id', $student->id)
+                ->first();
+            $hasApprovedRequest = $status === 'excused'
+                && $session->status === 'closed'
+                && $attendance
+                && in_array($attendance->status, ['absent', 'excused'], true)
+                && AbsenceRequest::query()
+                    ->where('student_id', $student->id)
+                    ->whereIn('type', ['permission', 'justification'])
+                    ->where('status', 'approved')
+                    ->where(function ($query) use ($attendance, $session) {
+                        $query->where('attendance_id', $attendance->id)
+                            ->orWhere(function ($dates) use ($session) {
+                                $dates->where(function ($bounded) {
+                                    $bounded->whereNotNull('start_date')->orWhereNotNull('end_date');
+                                })->where(function ($start) use ($session) {
+                                    $start->whereNull('start_date')->orWhereDate('start_date', '<=', $session->session_date);
+                                })->where(function ($end) use ($session) {
+                                    $end->whereNull('end_date')->orWhereDate('end_date', '>=', $session->session_date);
+                                });
+                            });
+                    })
+                    ->exists();
+
+            if (! $hasApprovedRequest) {
+                $this->ensureOpen($session);
+            }
         }
 
         return Attendance::updateOrCreate(

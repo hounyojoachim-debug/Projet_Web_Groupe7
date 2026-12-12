@@ -80,7 +80,7 @@ function Consultation() {
   const allowed = ["teacher", "direction", "admin"].includes(user?.role);
   return (
     <main className="platform-page consultation-page">
-      <PageHeader eyebrow="Données de présence" title="Rapports" description="Téléchargez un relevé des présences clôturées pour une classe et une période." />
+      <PageHeader eyebrow="Données de présence" title="Rapports de présence" description="Téléchargez le relevé des appels clôturés pour une classe et une période." />
       <Notice type="error">{error}</Notice>
       <Notice type="success">{notice}</Notice>
       {loading ? <Loading label="Chargement des classes…" /> : !allowed ? <Notice type="warning">Les rapports sont réservés aux enseignants et à l’équipe de direction.</Notice> : !classes.length ? <EmptyState title="Aucune classe disponible">Aucune classe associée à votre compte ne peut être utilisée pour un rapport.</EmptyState> : <section className="platform-card consultation-card">

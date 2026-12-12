@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import { apiRequest, AUTH_TOKEN_KEY, AUTH_USER_KEY, responseMessage } from "../lib/api";
 import "./connexion.scss";
 
@@ -13,6 +14,8 @@ function Connexion() {
   const [email, setEmail] = useState(searchParams.get("email") || "");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
   const [resetToken, setResetToken] = useState(searchParams.get("token") || "");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -64,10 +67,10 @@ function Connexion() {
           <span className="connexion-brand-mark">S</span>
           <span>School Presence</span>
         </Link>
-        <span className="connexion-kicker">Votre espace scolaire</span>
-        <h1>{mode === "register" ? "Créer un compte" : mode === "forgot" ? "Mot de passe oublié" : mode === "reset" ? "Nouveau mot de passe" : "Content de vous revoir"}</h1>
+        <span className="connexion-kicker">Suivi des présences</span>
+        <h1>{mode === "register" ? "Créer un compte" : mode === "forgot" ? "Mot de passe oublié" : mode === "reset" ? "Nouveau mot de passe" : "Se connecter"}</h1>
         <p className="connexion-intro">
-          {mode === "register" ? "Inscrivez-vous comme élève ou parent pour accéder aux services de l’établissement." : mode === "forgot" ? "Nous vous enverrons un lien pour réinitialiser votre mot de passe." : mode === "reset" ? "Saisissez le code reçu par e-mail et choisissez un nouveau mot de passe." : "Connectez-vous pour accéder à vos cours et au suivi des présences."}
+          {mode === "register" ? "Créez un compte élève ou parent pour consulter les présences et transmettre les justificatifs d’absence." : mode === "forgot" ? "Recevez un lien pour réinitialiser le mot de passe de votre compte." : mode === "reset" ? "Saisissez le code reçu par e-mail, puis choisissez un nouveau mot de passe." : "Connectez-vous pour consulter les cours, suivre les présences et gérer les absences."}
         </p>
 
         {error && <div className="connexion-error" role="alert">{error}</div>}
@@ -94,11 +97,11 @@ function Connexion() {
 
           {mode !== "forgot" && <>
             <label htmlFor="connexion-password">{mode === "reset" ? "Nouveau mot de passe" : "Mot de passe"}</label>
-            <input id="connexion-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="8 caractères minimum" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength="8" required />
+            <div className="connexion-password-field"><input id="connexion-password" type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="8 caractères minimum" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength="8" required /><button className="connexion-password-toggle" type="button" aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? <FiEyeOff /> : <FiEye />}<span>{showPassword ? "Masquer" : "Afficher"}</span></button></div>
           </>}
           {(mode === "register" || mode === "reset") && <>
             <label htmlFor="connexion-confirm-password">Confirmer le mot de passe</label>
-            <input id="connexion-confirm-password" type="password" value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} autoComplete="new-password" minLength="8" required />
+            <div className="connexion-password-field"><input id="connexion-confirm-password" type={showPasswordConfirmation ? "text" : "password"} value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} autoComplete="new-password" minLength="8" required /><button className="connexion-password-toggle" type="button" aria-label={showPasswordConfirmation ? "Masquer la confirmation du mot de passe" : "Afficher la confirmation du mot de passe"} aria-pressed={showPasswordConfirmation} onClick={() => setShowPasswordConfirmation((visible) => !visible)}>{showPasswordConfirmation ? <FiEyeOff /> : <FiEye />}<span>{showPasswordConfirmation ? "Masquer" : "Afficher"}</span></button></div>
           </>}
 
           {mode === "login" && <button type="button" className="connexion-text-button" onClick={() => { setMode("forgot"); setError(""); setMessage(""); }}>Mot de passe oublié ?</button>}
@@ -111,13 +114,13 @@ function Connexion() {
           {mode === "register" && <small>Après inscription, l’établissement associera le profil scolaire de l’élève à son compte si nécessaire.</small>}
         </p>
       </section>
-      <aside className="connexion-aside" aria-label="Suivi de la vie scolaire">
+      <aside className="connexion-aside" aria-label="Gestion des présences scolaires">
         <span className="connexion-aside-orbit connexion-aside-orbit--one" />
         <span className="connexion-aside-orbit connexion-aside-orbit--two" />
         <div className="connexion-aside-content">
-          <span className="connexion-aside-label">Ensemble, chaque jour</span>
-          <h2>Une présence qui compte.</h2>
-          <p>Retrouvez vos cours, vos présences et les informations importantes de votre établissement.</p>
+          <span className="connexion-aside-label">School Presence</span>
+          <h2>Le suivi des présences, simplement.</h2>
+          <p>Consultez les cours, enregistrez les présences et transmettez les justificatifs depuis votre espace.</p>
           <div className="connexion-aside-dots"><i /><i /><i /></div>
         </div>
       </aside>

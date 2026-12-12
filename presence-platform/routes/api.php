@@ -49,11 +49,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('courses/{course}', [CourseController::class, 'show']);
     });
 
+    Route::middleware('role:admin,direction,teacher,parent,student')->group(function () {
+        Route::get('schedules', [ScheduleController::class, 'index']);
+    });
+
     Route::middleware('role:admin,direction,teacher')->group(function () {
         Route::get('classes/{schoolClass}/students', [SchoolClassController::class, 'students']);
         Route::get('students', [StudentController::class, 'index']);
         Route::get('students/{student}', [StudentController::class, 'show']);
-        Route::get('schedules', [ScheduleController::class, 'index']);
         Route::get('schedules/{schedule}', [ScheduleController::class, 'show']);
     });
 
@@ -67,10 +70,16 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::middleware('role:direction')->group(function () {
-        Route::get('absence-requests', [AbsenceRequestController::class, 'index']);
         Route::patch('absence-requests/{absenceRequest}/review', [AbsenceRequestController::class, 'review']);
+    });
+
+    Route::middleware('role:direction,parent,student')->group(function () {
+        Route::get('absence-requests', [AbsenceRequestController::class, 'index']);
         Route::get('absence-requests/{absenceRequest}', [AbsenceRequestController::class, 'show']);
     });
+
+    Route::get('teacher/absence-requests/approved', [AbsenceRequestController::class, 'approvedForTeacher'])
+        ->middleware('role:teacher');
 
     Route::get('absence-requests/{absenceRequest}/document', [AbsenceRequestController::class, 'document'])
         ->middleware('role:direction,parent,student')
@@ -88,8 +97,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('role:student')->post('/attendance/scan', [AttendanceController::class, 'scan']);
 
     Route::middleware('role:student,parent')->group(function () {
-        Route::get('absence-requests', [AbsenceRequestController::class, 'index']);
         Route::post('absence-requests', [AbsenceRequestController::class, 'store']);
-        Route::get('absence-requests/{absenceRequest}', [AbsenceRequestController::class, 'show']);
     });
 });

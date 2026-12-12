@@ -24,6 +24,13 @@ class AbsenceRequestResource extends JsonResource
             'review_comment' => $this->review_comment,
             'reviewed_at'    => $this->reviewed_at?->toISOString(),
             'student'        => new StudentResource($this->whenLoaded('student')),
+            'attendance'     => $this->whenLoaded('attendance', fn () => $this->attendance ? [
+                'id' => $this->attendance->id,
+                'attendance_session_id' => $this->attendance->attendance_session_id,
+                'status' => $this->attendance->status,
+                'session_date' => $this->attendance->attendanceSession?->session_date?->toDateString(),
+                'schedule_id' => $this->attendance->attendanceSession?->schedule_id,
+            ] : null),
             'requester'      => $this->whenLoaded('requester', fn () => [
                 'id'    => $this->requester->id,
                 'name'  => $this->requester->name,

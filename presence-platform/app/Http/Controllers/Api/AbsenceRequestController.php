@@ -92,12 +92,59 @@ class AbsenceRequestController extends Controller
     public function document(Request $request, AbsenceRequest $absenceRequest): StreamedResponse
     {
         abort_unless($this->visibleRequests($request->user())->whereKey($absenceRequest->id)->exists(), 404);
-        abort_unless($absenceRequest->document_path && Storage::disk('local')->exists($absenceRequest->document_path), 404);
+        $path = $absenceRequest->document_path;
+        abort_unless($path && Storage::disk('local')->exists($path), 404, 'Le justificatif est introuvable.');
+
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+        $downloadName = 'justificatif-demande-'.$absenceRequest->id.($extension ? '.'.$extension : '');
 
         return Storage::disk('local')->download(
-            $absenceRequest->document_path,
-            basename($absenceRequest->document_path)
+            $path,
+            $downloadName
         );
+    }
+
+    /**
+     * List accepted permission requests for classes taught by the authenticated teacher.
+     */
+    public function approvedForTeacher(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->role === 'teacher', 403);
+
+        $filters = $request->validate([
+            'school_class_id' => ['sometimes', 'integer', 'exists:school_classes,id'],
+            'date' => ['sometimes', 'date'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $requests = AbsenceRequest::query()
+            ->whereIn('type', ['permission', 'justification'])
+            ->where('status', 'approved')
+            ->whereHas('student.schoolClass.schedules', fn ($query) => $query
+                ->where('teacher_id', $request->user()->id)
+                ->where('is_active', true))
+            ->with(['student.schoolClass', 'attendance.attendanceSession.schedule.course', 'requester', 'reviewer'])
+            ->when(isset($filters['school_class_id']), fn ($query) => $query->whereHas('student', fn ($students) => $students->where('school_class_id', $filters['school_class_id'])))
+            ->when(isset($filters['date']), function ($query) use ($filters) {
+                $date = $filters['date'];
+                $query->where(fn ($dates) => $dates->whereNull('start_date')->orWhereDate('start_date', '<=', $date))
+                    ->where(fn ($dates) => $dates->whereNull('end_date')->orWhereDate('end_date', '>=', $date));
+            })
+            ->latest()
+            ->paginate($filters['per_page'] ?? 25);
+
+        return response()->json([
+            'message' => 'Demandes de permission acceptées pour vos classes récupérées.',
+            'data' => $requests->getCollection()
+                ->map(fn (AbsenceRequest $item) => (new AbsenceRequestResource($item))->resolve($request))
+                ->values(),
+            'meta' => [
+                'current_page' => $requests->currentPage(),
+                'last_page' => $requests->lastPage(),
+                'per_page' => $requests->perPage(),
+                'total' => $requests->total(),
+            ],
+        ]);
     }
 
     public function review(ReviewAbsenceRequest $request, AbsenceRequest $absenceRequest): JsonResponse

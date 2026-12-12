@@ -51,7 +51,7 @@ function DocumentTitle() {
   useEffect(() => {
     const titles = {
       "/accueil": "Accueil", "/connexion": "Connexion", "/reset-password": "Réinitialiser le mot de passe",
-      "/presence": "Présences", "/programme": "Programme", "/consultation": "Rapports",
+      "/presence": "Présences", "/programme": "Emploi du temps", "/consultation": "Rapports de présence",
       "/demandes": "Demandes d’absence", "/notifications": "Notifications",
       "/administration": "Administration", "/profil": "Mon compte",
     };

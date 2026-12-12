@@ -56,20 +56,20 @@ function Accueil() {
       <main className="platform-page home-page">
         <section className="home-welcome">
           <div className="home-welcome-copy">
-            <span className="home-brand"><span className="home-brand-mark">S</span> School Presence</span>
-            <h1>La vie scolaire, simplement suivie.</h1>
-            <p>Un espace clair pour suivre les cours, les présences et les demandes d’absence de votre établissement.</p>
+            <span className="home-brand"><span className="home-brand-mark">S</span> Suivi des présences scolaires</span>
+            <h1>Chaque présence compte.</h1>
+            <p>Enregistrez les présences en classe, consultez les absences et suivez les justificatifs dans un espace unique.</p>
             <div className="platform-actions">
               <Link className="platform-link-button home-cta-primary" to="/connexion">Se connecter <FiArrowRight /></Link>
               <Link className="platform-link-button platform-link-button--secondary home-cta-secondary" to="/connexion?mode=register">Créer un compte</Link>
             </div>
           </div>
-          <div className="home-welcome-art"><FiBookOpen /><span /><span /><span /></div>
+          <div className="home-welcome-art"><FiCheckCircle /><span /><span /><span /></div>
         </section>
         <div className="home-feature-grid">
-          <Link to="/programme"><FiCalendar /><h2>Programme</h2><p>Retrouvez les cours et les horaires de la classe.</p><span>Voir le programme <FiArrowRight /></span></Link>
-          <Link to="/presence"><FiCheckCircle /><h2>Présences</h2><p>Enregistrez ou consultez les présences de cours.</p><span>Accéder aux présences <FiArrowRight /></span></Link>
-          <Link to="/demandes"><FiFileText /><h2>Demandes d’absence</h2><p>Déposez et suivez les demandes liées aux absences.</p><span>Suivre une demande <FiArrowRight /></span></Link>
+          <Link to="/programme"><FiCalendar /><h2>Emploi du temps</h2><p>Consultez les cours et les horaires de chaque classe.</p><span>Voir l’emploi du temps <FiArrowRight /></span></Link>
+          <Link to="/presence"><FiCheckCircle /><h2>Suivi des présences</h2><p>Scannez un QR code ou gérez la liste de présence d’un cours.</p><span>Accéder au suivi <FiArrowRight /></span></Link>
+          <Link to="/demandes"><FiFileText /><h2>Absences et justificatifs</h2><p>Déposez une demande et consultez sa décision.</p><span>Gérer les demandes <FiArrowRight /></span></Link>
         </div>
       </main>
     );
@@ -77,16 +77,16 @@ function Accueil() {
 
   return (
     <main className="platform-page home-page">
-      <PageHeader eyebrow={roleLabels[user?.role] || "Espace scolaire"} title={`Bonjour ${user?.name?.split(" ")[0] || ""}`} description="Voici les informations utiles de votre espace aujourd’hui." />
+      <PageHeader eyebrow={roleLabels[user?.role] || "Suivi des présences"} title={`Bonjour ${user?.name?.split(" ")[0] || ""}`} description="Retrouvez vos cours, les présences et les demandes d’absence liées à votre compte." />
       {error && <div className="platform-notice platform-notice--error">{error}</div>}
       {loading ? <Loading label="Préparation de votre espace…" /> : <>
         <div className="home-quick-links">
-          <Link to="/programme"><FiCalendar /><span><strong>Programme</strong><small>Consulter les horaires</small></span><FiArrowRight /></Link>
+          <Link to="/programme"><FiCalendar /><span><strong>Emploi du temps</strong><small>Consulter les horaires des cours</small></span><FiArrowRight /></Link>
           {user?.role === "student" && <Link to="/presence"><FiCheckCircle /><span><strong>Scanner ma présence</strong><small>Enregistrer le cours en cours</small></span><FiArrowRight /></Link>}
-          {user?.role === "teacher" && <Link to="/presence"><FiCheckCircle /><span><strong>Ouvrir une présence</strong><small>Générer un QR code pour la classe</small></span><FiArrowRight /></Link>}
+          {user?.role === "teacher" && <Link to="/presence"><FiCheckCircle /><span><strong>Faire l’appel</strong><small>Ouvrir la liste ou afficher le QR code</small></span><FiArrowRight /></Link>}
           {user?.role === "direction" && <Link to="/demandes"><FiFileText /><span><strong>Demandes à traiter</strong><small>{requests.filter((item) => item.status === "pending").length} en attente</small></span><FiArrowRight /></Link>}
-          {(["student", "parent"].includes(user?.role)) && <Link to="/demandes"><FiFileText /><span><strong>Demandes d’absence</strong><small>Créer ou suivre une demande</small></span><FiArrowRight /></Link>}
-          {(["teacher", "direction", "admin"].includes(user?.role)) && <Link to="/consultation"><FiBookOpen /><span><strong>Rapports de présence</strong><small>Exporter une période en PDF</small></span><FiArrowRight /></Link>}
+          {(["student", "parent"].includes(user?.role)) && <Link to="/demandes"><FiFileText /><span><strong>Justifier une absence</strong><small>Déposer ou suivre une demande</small></span><FiArrowRight /></Link>}
+          {(["teacher", "direction", "admin"].includes(user?.role)) && <Link to="/consultation"><FiBookOpen /><span><strong>Rapports de présence</strong><small>Télécharger les relevés par classe</small></span><FiArrowRight /></Link>}
         </div>
 
         {sessions.length > 0 && <section className="home-section">

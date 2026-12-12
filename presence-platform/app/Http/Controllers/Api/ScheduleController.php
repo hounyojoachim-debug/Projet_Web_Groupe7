@@ -20,14 +20,35 @@ class ScheduleController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $filters = $request->validate([
+            'academic_year_id' => ['sometimes', 'integer', 'exists:academic_years,id'],
+            'school_class_id' => ['sometimes', 'integer', 'exists:school_classes,id'],
+            'teacher_id' => ['sometimes', 'integer', 'exists:users,id'],
+            'day_of_week' => ['sometimes', 'integer', 'between:1,7'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]);
+        $user = $request->user();
+        $visibleClassIds = match ($user->role) {
+            'student' => $user->studentProfile()->pluck('school_class_id'),
+            'parent' => $user->children()->pluck('school_class_id')->unique(),
+            default => null,
+        };
+
+        if (isset($filters['school_class_id']) && $visibleClassIds !== null
+            && ! $visibleClassIds->contains((int) $filters['school_class_id'])) {
+            return $this->errorResponse('Vous ne pouvez consulter que le programme de votre classe ou de celle de votre enfant.', 403);
+        }
+
         $schedules = Schedule::query()
             ->with(['schoolClass', 'course', 'teacher'])
-            ->when($request->user()->role === 'teacher', fn ($q) => $q->where('teacher_id', $request->user()->id))
-            ->when($request->filled('academic_year_id'), fn ($q) => $q->where('academic_year_id', $request->integer('academic_year_id')))
-            ->when($request->filled('school_class_id'), fn ($q) => $q->where('school_class_id', $request->integer('school_class_id')))
-            ->when($request->filled('teacher_id'), fn ($q) => $q->where('teacher_id', $request->integer('teacher_id')))
-            ->when($request->filled('day_of_week'), fn ($q) => $q->where('day_of_week', $request->integer('day_of_week')))
-            ->when($request->has('is_active'), fn ($q) => $q->where('is_active', $request->boolean('is_active')))
+            ->when($user->role === 'teacher', fn ($q) => $q->where('teacher_id', $user->id))
+            ->when($visibleClassIds !== null, fn ($q) => $q->whereIn('school_class_id', $visibleClassIds))
+            ->when(in_array($user->role, ['student', 'parent'], true), fn ($q) => $q->where('is_active', true))
+            ->when(isset($filters['academic_year_id']), fn ($q) => $q->where('academic_year_id', $filters['academic_year_id']))
+            ->when(isset($filters['school_class_id']), fn ($q) => $q->where('school_class_id', $filters['school_class_id']))
+            ->when(isset($filters['teacher_id']), fn ($q) => $q->where('teacher_id', $filters['teacher_id']))
+            ->when(isset($filters['day_of_week']), fn ($q) => $q->where('day_of_week', $filters['day_of_week']))
+            ->when(array_key_exists('is_active', $filters), fn ($q) => $q->where('is_active', $filters['is_active']))
             ->orderBy('day_of_week')
             ->orderBy('starts_at')
             ->get();

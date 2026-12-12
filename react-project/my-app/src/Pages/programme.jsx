@@ -15,21 +15,33 @@ function Programme() {
   const [loading, setLoading] = useState(Boolean(token));
   const [error, setError] = useState("");
   const [activeChild, setActiveChild] = useState("all");
+  const [classes, setClasses] = useState([]);
+  const [classFilter, setClassFilter] = useState("");
 
   useEffect(() => {
     if (!token) return undefined;
     let active = true;
 
     async function loadProgramme() {
+      setLoading(true);
+      setError("");
       try {
         const userPayload = await responseMessage(await apiRequest("/user", { token }), "Session expirée.");
         const currentUser = userPayload.data;
         if (!active) return;
         setUser(currentUser);
 
-        if (currentUser.role === "teacher" || ["admin", "direction"].includes(currentUser.role)) {
-          const query = currentUser.role === "teacher" ? `?teacher_id=${currentUser.id}` : "";
-          const payload = await responseMessage(await apiRequest(`/schedules${query}`, { token }), "Impossible de charger le programme.");
+        if (["teacher", "admin", "direction"].includes(currentUser.role)) {
+          const query = new URLSearchParams();
+          if (currentUser.role === "teacher") query.set("teacher_id", currentUser.id);
+          if (classFilter) query.set("school_class_id", classFilter);
+          const [scheduleResponse, classResponse] = await Promise.all([
+            apiRequest(`/schedules${query.size ? `?${query}` : ""}`, { token }),
+            apiRequest("/classes", { token }),
+          ]);
+          const payload = await responseMessage(scheduleResponse, "Impossible de charger le programme.");
+          const classPayload = await responseMessage(classResponse, "Impossible de charger les classes.");
+          if (active) setClasses(unwrapCollection(classPayload));
           if (active) setSchedules(unwrapCollection(payload).map((item) => ({ ...item, child_name: "" })));
         } else {
           const profiles = currentUser.role === "student"
@@ -56,7 +68,7 @@ function Programme() {
 
     loadProgramme();
     return () => { active = false; };
-  }, [token]);
+  }, [token, classFilter]);
 
   const children = user?.role === "parent" ? user.children || [] : [];
   const visibleSchedules = useMemo(() => {
@@ -68,10 +80,13 @@ function Programme() {
 
   return (
     <main className="platform-page programme-page">
-      <PageHeader eyebrow="Organisation scolaire" title="Programme" description="Consultez les cours de la semaine et les horaires de chaque classe." />
+      <PageHeader eyebrow="Cours et présences" title="Emploi du temps" description="Consultez les cours et horaires de votre classe ou sélectionnez une classe à suivre." />
       {error && <Notice type="error">{error}</Notice>}
       {!token ? <Notice type="warning">Connectez-vous pour afficher le programme. <Link to="/connexion">Se connecter</Link></Notice> : loading ? <Loading label="Chargement du programme…" /> : <>
-        {children.length > 1 && <div className="platform-filter-row"><label htmlFor="programme-child">Élève</label><select id="programme-child" value={activeChild} onChange={(event) => setActiveChild(event.target.value)}><option value="all">Tous les enfants</option>{children.map((child) => <option key={child.id} value={String(child.id)}>{child.first_name} {child.last_name}</option>)}</select></div>}
+        {(["teacher", "admin", "direction"].includes(user?.role) || children.length > 1) && <div className="programme-filters">
+          {["teacher", "admin", "direction"].includes(user?.role) && <label htmlFor="programme-class">Classe<select id="programme-class" value={classFilter} onChange={(event) => setClassFilter(event.target.value)}><option value="">Toutes mes classes</option>{classes.map((schoolClass) => <option key={schoolClass.id} value={String(schoolClass.id)}>{schoolClass.name}</option>)}</select></label>}
+          {children.length > 1 && <label htmlFor="programme-child">Élève<select id="programme-child" value={activeChild} onChange={(event) => setActiveChild(event.target.value)}><option value="all">Tous les enfants</option>{children.map((child) => <option key={child.id} value={String(child.id)}>{child.first_name} {child.last_name}</option>)}</select></label>}
+        </div>}
         {profileMissing && <Notice type="warning">Votre compte élève doit être associé à une fiche scolaire par l’établissement pour afficher votre classe.</Notice>}
         {childProfileMissing && <Notice type="warning">Aucune classe n’est encore associée aux profils de vos enfants.</Notice>}
         {!visibleSchedules.length && !profileMissing && !childProfileMissing ? <EmptyState title="Aucun cours à afficher">Vérifiez que la classe possède un emploi du temps actif.</EmptyState> : null}

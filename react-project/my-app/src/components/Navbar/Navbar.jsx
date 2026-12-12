@@ -37,6 +37,7 @@ const Navbar = () => {
   }, [refreshCount, location.pathname]);
 
   async function signOut() {
+    if (!window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) return;
     if (session.token) await apiRequest("/logout", { method: "POST", token: session.token }).catch(() => null);
     localStorage.removeItem(AUTH_TOKEN_KEY);
     localStorage.removeItem(AUTH_USER_KEY);
@@ -46,9 +47,9 @@ const Navbar = () => {
 
   const links = [
     ["/accueil", "Accueil", null],
-    ["/programme", "Programme", null],
+    ["/programme", "Emploi du temps", null],
     ["/profil", "Mon compte", null],
-    ["/presence", "Présences", ["teacher", "student"]],
+    ["/presence", "Présences", ["teacher", "student", "direction"]],
     ["/demandes", "Absences", ["student", "parent", "direction"]],
     ["/notifications", "Notifications", null],
     ["/consultation", "Rapports", ["teacher", "direction", "admin"]],

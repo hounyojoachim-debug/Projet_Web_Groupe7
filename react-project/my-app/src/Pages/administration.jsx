@@ -22,7 +22,7 @@ const BASE_TABS = [
     { name: "user_id", label: "Compte élève associé", type: "select", option: "student_accounts", hint: "Facultatif : associe un compte élève créé lors de l’inscription." },
     { name: "school_class_id", label: "Classe", type: "select", option: "classes", required: true }, { name: "student_number", label: "Matricule", required: true },
     { name: "first_name", label: "Prénom", required: true }, { name: "last_name", label: "Nom", required: true }, { name: "date_of_birth", label: "Date de naissance", type: "date" },
-    { name: "gender", label: "Genre" }, { name: "enrollment_date", label: "Date d’inscription", type: "date" }, { name: "is_active", label: "Élève actif", type: "checkbox" },
+    { name: "gender", label: "Genre", type: "select", options: [["masculin", "Masculin"], ["feminin", "Féminin"]] }, { name: "enrollment_date", label: "Date d’inscription", type: "date" }, { name: "is_active", label: "Élève actif", type: "checkbox" },
   ] },
   { key: "schedules", label: "Emplois du temps", title: "Emplois du temps", fields: [
     { name: "academic_year_id", label: "Année scolaire", type: "select", option: "years", required: true }, { name: "school_class_id", label: "Classe", type: "select", option: "classes", required: true },
@@ -218,7 +218,7 @@ function Administration() {
 
   return (
     <main className="platform-page administration-page">
-      <PageHeader eyebrow="Administration" title="Configuration de la plateforme" description="Gérez les années, classes, matières, élèves et emplois du temps." />
+      <PageHeader eyebrow="Administration" title="Gestion de l’établissement" description="Configurez les classes, les élèves et les cours utilisés pour le suivi des présences." />
       <Notice type="error">{error}</Notice><Notice type="success">{notice}</Notice>
       {!authorized ? <Notice type="warning">Cette rubrique est réservée à la direction et à l’administration.</Notice> : <>
         <div className="administration-tabs" role="tablist" aria-label="Rubriques d’administration">

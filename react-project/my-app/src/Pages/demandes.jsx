@@ -102,7 +102,7 @@ function Demandes() {
     }
   }
 
-  if (!token) return <main className="platform-page"><PageHeader eyebrow="Vie scolaire" title="Demandes d’absence" description="Connectez-vous pour déposer ou suivre une demande." /><div className="platform-actions"><Link className="platform-link-button" to="/connexion">Se connecter</Link><Link className="platform-link-button platform-link-button--secondary" to="/connexion?mode=register">Créer un compte</Link></div></main>;
+  if (!token) return <main className="platform-page"><PageHeader eyebrow="Justificatifs" title="Demandes d’absence" description="Connectez-vous pour signaler une absence ou suivre le traitement d’un justificatif." /><div className="platform-actions"><Link className="platform-link-button" to="/connexion">Se connecter</Link><Link className="platform-link-button platform-link-button--secondary" to="/connexion?mode=register">Créer un compte</Link></div></main>;
 
   const isDirection = user?.role === "direction";
   const canCreate = ["student", "parent"].includes(user?.role);
@@ -111,7 +111,7 @@ function Demandes() {
 
   return (
     <main className="platform-page demandes-page">
-      <PageHeader eyebrow="Vie scolaire" title={isDirection ? "Traitement des demandes" : "Demandes d’absence"} description={isDirection ? "Consultez les justificatifs et prenez une décision sur chaque demande." : "Déposez une demande et suivez son traitement par l’établissement."} />
+      <PageHeader eyebrow="Justificatifs d’absence" title={isDirection ? "Demandes à traiter" : "Demandes d’absence"} description={isDirection ? "Vérifiez les motifs et justificatifs, puis acceptez ou refusez chaque demande." : "Signalez une absence et consultez la décision de l’établissement."} />
       <Notice type="error">{error}</Notice>
       <Notice type="success">{notice}</Notice>
       {loading ? <Loading label="Chargement des demandes…" /> : <>

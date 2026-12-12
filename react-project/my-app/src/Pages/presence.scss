@@ -148,6 +148,21 @@
   font-size: 0.82rem;
 }
 
+.presence-session-picker { display: grid; gap: 8px; margin-top: 21px; }
+.presence-session-picker label { color: #293a5c; font-size: .83rem; font-weight: 750; }
+.presence-session-picker select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid #dfe5ef; border-radius: 10px; background: #fbfcfe; color: #243555; font: inherit; font-size: .84rem; }
+.presence-approved-requests { margin-top: 22px; padding-top: 17px; border-top: 1px solid #edf0f5; }
+.presence-approved-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.presence-approved-requests h3 { margin: 0; color: #293a5c; font-size: .91rem; }
+.presence-icon-button { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border: 1px solid #dfe5ef; border-radius: 8px; background: #fff; color: #64728a; cursor: pointer; }
+.presence-icon-button:hover:not(:disabled) { border-color: #a5cce5; color: #087fc5; }
+.presence-icon-button:disabled { cursor: wait; opacity: .55; }
+.presence-approved-requests > p { margin-top: 8px; font-size: .8rem; }
+.presence-approved-requests ul { display: grid; gap: 7px; max-height: 210px; overflow: auto; margin: 10px 0 0; padding: 0; list-style: none; }
+.presence-approved-requests li { display: grid; gap: 3px; padding: 9px 10px; border-radius: 9px; background: #f6f9fd; }
+.presence-approved-requests li strong { color: #344663; font-size: .79rem; }
+.presence-approved-requests li span { color: #78859a; font-size: .74rem; }
+
 .presence-button,
 .presence-primary-link {
   display: inline-flex;
@@ -234,6 +249,11 @@
   font-size: 0.82rem !important;
 }
 
+.presence-uuid { display: grid; width: min(100%, 340px); justify-items: center; gap: 8px; margin: 0 0 18px; padding: 12px; border: 1px solid #e3e9f1; border-radius: 12px; background: #f8fafd; }
+.presence-uuid > span { color: #68758d; font-size: .75rem; font-weight: 700; }
+.presence-uuid code { color: #253655; font-size: .78rem; overflow-wrap: anywhere; user-select: all; }
+.presence-uuid .presence-button { min-height: 34px; font-size: .77rem; }
+
 .presence-button--small { min-height: 34px; padding: 0 10px; font-size: 0.76rem; }
 
 .presence-attendance-list {
@@ -256,6 +276,10 @@
 
   select { min-width: 0; height: 34px; padding: 0 7px; border: 1px solid #dfe5ef; border-radius: 7px; background: #fff; color: #334361; font: inherit; }
 }
+
+.presence-attendance-row--closed { grid-template-columns: minmax(100px, 1fr) auto; }
+.presence-attendance-row--closed span { display: grid; gap: 4px; }
+.presence-attendance-row--closed small { color: #8792a6; font-size: .72rem; }
 
 .presence-button--outline {
   border: 1px solid #f2c0a6;

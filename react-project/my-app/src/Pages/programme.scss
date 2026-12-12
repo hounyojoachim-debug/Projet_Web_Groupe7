@@ -1,5 +1,6 @@
-.programme-page .platform-filter-row { align-items: center; color: #4c5d77; font-size: 0.86rem; font-weight: 700; }
-.programme-page .platform-filter-row select { min-width: 190px; }
+.programme-filters { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 20px; }
+.programme-filters label { display: grid; gap: 6px; color: #4c5d77; font-size: .82rem; font-weight: 700; }
+.programme-filters select { min-width: 220px; min-height: 40px; padding: 8px 11px; border: 1px solid #dce3ed; border-radius: 8px; background: #fff; color: #273753; font: inherit; }
 .programme-list { display: grid; gap: 12px; }
 .programme-item { display: grid; grid-template-columns: 145px minmax(180px, 1fr) 155px 150px; align-items: center; gap: 18px; padding: 19px 22px; border: 1px solid #e3e9f1; border-left: 4px solid #078fe3; border-radius: 13px; background: #fff; box-shadow: 0 8px 24px rgba(30, 53, 92, 0.045); }
 .programme-day, .programme-detail { display: flex; align-items: center; gap: 9px; color: #566680; font-size: 0.85rem; }

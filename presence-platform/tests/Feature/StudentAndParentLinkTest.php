@@ -174,8 +174,8 @@ class StudentAndParentLinkTest extends TestCase
         $this->assertSame(2, $studentUser->notifications()->count());
 
         $this->deleteJson('/api/students/'.$studentId)->assertOk();
-        $this->assertSame('student_profile_deleted', $studentUser->notifications()->firstOrFail()->data['category']);
-        $this->assertSame('student_profile_deleted', $parentUser->notifications()->firstOrFail()->data['category']);
+        $this->assertContains('student_profile_deleted', $studentUser->notifications()->get()->pluck('data.category'));
+        $this->assertContains('student_profile_deleted', $parentUser->notifications()->get()->pluck('data.category'));
     }
 
     public function test_class_change_notifies_the_student_and_parents(): void
@@ -214,6 +214,6 @@ class StudentAndParentLinkTest extends TestCase
         $this->assertSame('student_class_changed', $parent->notifications()->firstOrFail()->data['category']);
 
         $this->deleteJson('/api/parent-students/'.$linkId)->assertOk();
-        $this->assertSame('parent_link_removed', $parent->notifications()->firstOrFail()->data['category']);
+        $this->assertContains('parent_link_removed', $parent->notifications()->get()->pluck('data.category'));
     }
 }

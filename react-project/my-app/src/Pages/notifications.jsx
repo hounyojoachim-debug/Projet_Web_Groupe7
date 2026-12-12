@@ -61,7 +61,7 @@ function Notifications() {
 
   return (
     <main className="platform-page notifications-page">
-      <PageHeader eyebrow="Votre espace" title="Notifications" description="Retrouvez les informations importantes liées à la vie scolaire." />
+      <PageHeader eyebrow="Suivi des présences" title="Notifications" description="Recevez les alertes concernant les présences, les absences et les justificatifs." />
       {error && <div className="platform-notice platform-notice--error" role="alert">{error}</div>}
       <section className="notification-inbox platform-card" aria-label="Boîte de réception">
         <div className="notification-toolbar">
@@ -95,12 +95,12 @@ function Notifications() {
               ].filter(Boolean);
               return <article key={item.id} className={`notification-item ${item.is_read ? "is-read" : "is-unread"}`}>
                 <span className="notification-item-icon"><FiBell /></span>
-                <div className="notification-item-content"><div className="notification-item-heading"><h2>{data.title || "Information de l’établissement"}</h2>{!item.is_read && <span className="notification-unread-dot" aria-label="Non lue" />}</div>
-                  <p>{data.message || "Une nouvelle information est disponible dans votre espace."}</p>
+                <button className="notification-item-content" type="button" onClick={() => !item.is_read && mutate(`/notifications/${item.id}/read`)} aria-label={`${data.title || "Notification"}${item.is_read ? "" : " — marquer comme lue"}`}><div className="notification-item-heading"><h2>{data.title || "Information de l’établissement"}</h2>{!item.is_read && <span className="notification-unread-dot" aria-label="Non lue" />}</div>
+                  <p> {data.message || "Une nouvelle information est disponible dans votre espace."}</p>
                   {context.length > 0 && <small className="notification-context">{context.join(" · ")}</small>}
                   {data.consecutive_absence_alert && <span className="notification-alert">Absences répétées : {data.consecutive_absences}</span>}
                   <time dateTime={item.created_at}>{formatDate(item.created_at)}</time>
-                </div>
+                </button>
                 <div className="notification-item-actions">
                   {item.is_read ? <button type="button" aria-label="Marquer comme non lue" title="Marquer comme non lue" disabled={busy} onClick={() => mutate(`/notifications/${item.id}/unread`)}><FiInbox /></button> : <button type="button" aria-label="Marquer comme lue" title="Marquer comme lue" disabled={busy} onClick={() => mutate(`/notifications/${item.id}/read`)}><FiCheckCircle /></button>}
                   <button type="button" aria-label="Supprimer" title="Supprimer" disabled={busy} onClick={() => mutate(`/notifications/${item.id}`, "DELETE")}><FiTrash2 /></button>
